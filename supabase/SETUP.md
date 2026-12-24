@@ -1,7 +1,7 @@
 # Kigali Eagles Admin Portal — setup guide
 
 ## What is included
-- `admin.html`: Supabase email/password login, role/profile check, registration dashboard, Super Admin-only approve/reject controls, and dashboard notifications.
+- `admin.html`: Supabase email/password login, role/profile check, registration dashboard, Super Admin-only approve/reject controls, staff invitation form, and dashboard notifications.
 - `supabase-config.js`: browser-safe configuration placeholders.
 - `schema.sql`: database tables, roles and row-level security.
 
@@ -34,9 +34,9 @@ Do not share the password with anyone. Do not create staff accounts by inserting
 Publish the repository using GitHub Pages (Settings → Pages → Deploy from branch → main → /(root)), or use your configured hosting provider. Open `/admin.html`, sign in with the invited Super Admin email and password.
 
 ## 5. Important current limits
-- The admin portal is ready to connect, but it will not work until a real Supabase project is configured and the SQL is run.
-- Public registration form integration is the next connection step; until it is connected, the public website's existing registration form remains demo/local-browser only.
-- Email notifications and secure staff invitations need a trusted server-side Edge Function and an email provider. They are not enabled by this static page.
+- The admin portal and public registration form are wired for Supabase, but neither will work until a real Supabase project is configured, the SQL is run, and `supabase-config.js` is filled in.
+- Staff invitations and approval actions use the protected `admin-api` Edge Function; deploy it before using those dashboard actions.
+- New-registration email and dashboard notifications use the `registration-webhook` Edge Function and a Supabase Database Webhook; follow `DEPLOYMENT.md`.
 - Manager, Finance, Media Manager and Viewer access is enforced by database role policies where policies exist. Registration approval is restricted to Super Admin.
 - Test with separate accounts before collecting real member data.
 
