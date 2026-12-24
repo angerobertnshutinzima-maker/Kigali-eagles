@@ -18,6 +18,6 @@ Responsive public website and a Supabase-backed admin portal for Kigali Eagles.
 3. Run `supabase/schema.sql` in the Supabase SQL Editor.
 4. Create the first Auth user for the club owner and add its Super Admin profile using the SQL in `supabase/SETUP.md`.
 5. Deploy both Edge Functions and configure secrets and the database webhook using `supabase/DEPLOYMENT.md`.
-6. Publish the repository with HTTPS hosting and open `/admin.html`.
+6. Merge the reviewed changes to `main`; in GitHub open **Settings → Pages** and set the source to **GitHub Actions**. The included workflow will publish the site after pushes to `main`. Open the published site and go to `/admin.html`.
 
 The website is not production-ready until the external Supabase and email-provider setup is completed and tested. Never commit a service-role key, email-provider API key, password or webhook secret.
