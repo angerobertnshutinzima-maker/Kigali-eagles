@@ -195,6 +195,7 @@ using (
     'super_admin'::public.club_role,
     'manager'::public.club_role,
     'finance'::public.club_role,
+    'media_manager'::public.club_role,
     'viewer'::public.club_role
   )
 );
