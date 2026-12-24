@@ -25,7 +25,15 @@
 <div class="tabs"><button class="tab active" data-tab="registrations">Registrations</button><button class="tab" data-tab="notifications">Notifications</button><button class="tab" data-tab="access">Roles & access</button></div>
 <section id="registrationsTab"><div class="row"><h2>Membership applications</h2><button class="btn ghost small" id="refreshButton">Refresh</button></div><div class="tablewrap"><table><thead><tr><th>Member</th><th>Contact</th><th>Experience</th><th>Submitted</th><th>Status</th><th>Decision</th></tr></thead><tbody id="registrationRows"><tr><td colspan="6">Loading…</td></tr></tbody></table></div></section>
 <section id="notificationsTab" class="hidden"><h2>Dashboard notifications</h2><div id="notificationRows" class="muted">Loading…</div></section>
-<section id="accessTab" class="hidden"><h2>Staff roles</h2><p class="muted">Accounts and roles are controlled by the Super Admin. Role changes are protected by database policies.</p><ul><li><b>Super Admin:</b> full control; sole authority to approve or reject registrations.</li><li><b>Manager:</b> club operations and permitted member information.</li><li><b>Finance:</b> finance-related operational access.</li><li><b>Media Manager:</b> media and announcements (media tools are a later module).</li><li><b>Viewer:</b> read-only access.</li></ul><div class="message">Staff invitations are not enabled in this first dashboard build. They must be added through a protected server-side function; never put a service-role key in this page.</div></section>
+<section id="accessTab" class="hidden"><h2>Staff roles</h2><p class="muted">Accounts and roles are controlled by the Super Admin. Role changes are protected by database policies.</p>
+<div id="inviteMessage" class="message hidden" role="status"></div>
+<form id="inviteForm" style="max-width:520px;border:1px solid var(--line);border-radius:9px;padding:16px;margin:18px 0">
+<h3>Invite a staff member</h3>
+<div class="field"><label>Full name</label><input id="staffName" required maxlength="120"></div>
+<div class="field"><label>Email address</label><input id="staffEmail" type="email" required></div>
+<div class="field"><label>Role</label><select id="staffRole" style="width:100%;padding:12px;border:1px solid #d5dce6;border-radius:7px"><option value="manager">Manager</option><option value="finance">Finance</option><option value="media_manager">Media Manager</option><option value="viewer">Viewer</option></select></div>
+<button class="btn dark" id="inviteButton" type="submit">Send invitation</button>
+</form><ul><li><b>Super Admin:</b> full control; sole authority to approve or reject registrations.</li><li><b>Manager:</b> club operations and permitted member information.</li><li><b>Finance:</b> finance-related operational access.</li><li><b>Media Manager:</b> media and announcements (media tools are a later module).</li><li><b>Viewer:</b> read-only access.</li></ul><div class="message">Staff invitations are not enabled in this first dashboard build. They must be added through a protected server-side function; never put a service-role key in this page.</div></section>
 </div>
 </section>
 </main>
@@ -71,9 +79,10 @@
  async function review(id,status){
    if(profile.role!=='super_admin')return;
    const note=prompt('Optional review note:')||null;
-   const res=await client.from('registrations').update({status,review_note:note}).eq('id',id);
-   if(res.error){message('dashMessage',res.error.message,true);return}
-   message('dashMessage','Registration '+status+'.');await loadRegistrations();
+   const {data:{session}}=await client.auth.getSession();
+   const res=await client.functions.invoke('admin-api',{body:{action:'review_registration',registration_id:id,status,review_note:note}});
+   if(res.error||res.data?.error){message('dashMessage',res.data?.error||res.error?.message||'Review failed',true);return}
+   message('dashMessage','Registration '+status+'.');await loadRegistrations();await loadNotifications();
  }
  async function loadNotifications(){
    const host=$('notificationRows');const res=await client.from('notifications').select('id,title,body,event_type,created_at,read_at').order('created_at',{ascending:false}).limit(50);
@@ -87,6 +96,14 @@
  const res=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
  $('loginButton').disabled=false;$('loginButton').textContent='Sign in securely';
  if(res.error){message('loginMessage',res.error.message,true);return}await loadDashboard();
+ });
+ $('inviteForm').addEventListener('submit',async e=>{
+   e.preventDefault();if(profile?.role!=='super_admin'){message('inviteMessage','Only the Super Admin can invite staff.',true);return}
+   const button=$('inviteButton');button.disabled=true;button.textContent='Sending invitation…';
+   const result=await client.functions.invoke('admin-api',{body:{action:'invite_staff',full_name:$('staffName').value.trim(),email:$('staffEmail').value.trim(),role:$('staffRole').value}});
+   button.disabled=false;button.textContent='Send invitation';
+   if(result.error||result.data?.error){message('inviteMessage',result.data?.error||result.error?.message||'Invitation failed',true);return}
+   $('inviteForm').reset();message('inviteMessage','Invitation sent. The staff member must accept it from their email.');
  });
  $('logoutButton').addEventListener('click',async()=>{await client.auth.signOut();profile=null;showLogin()});
  $('refreshButton').addEventListener('click',()=>{loadRegistrations();loadNotifications()});
