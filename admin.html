@@ -33,7 +33,7 @@
 <div class="field"><label>Email address</label><input id="staffEmail" type="email" required></div>
 <div class="field"><label>Role</label><select id="staffRole" style="width:100%;padding:12px;border:1px solid #d5dce6;border-radius:7px"><option value="manager">Manager</option><option value="finance">Finance</option><option value="media_manager">Media Manager</option><option value="viewer">Viewer</option></select></div>
 <button class="btn dark" id="inviteButton" type="submit">Send invitation</button>
-</form><ul><li><b>Super Admin:</b> full control; sole authority to approve or reject registrations.</li><li><b>Manager:</b> club operations and permitted member information.</li><li><b>Finance:</b> finance-related operational access.</li><li><b>Media Manager:</b> media and announcements (media tools are a later module).</li><li><b>Viewer:</b> read-only access.</li></ul><div class="message">Staff invitations are not enabled in this first dashboard build. They must be added through a protected server-side function; never put a service-role key in this page.</div></section>
+</form><ul><li><b>Super Admin:</b> full control; sole authority to approve or reject registrations.</li><li><b>Manager:</b> club operations and permitted member information.</li><li><b>Finance:</b> finance-related operational access.</li><li><b>Media Manager:</b> media and announcements (media tools are a later module).</li><li><b>Viewer:</b> read-only access.</li></ul><div class="message">Never put a service-role key in this page. Staff invitations are processed by the protected server-side function.</div></section>
 </div>
 </section>
 </main>
@@ -54,7 +54,7 @@
    const p=await client.from('profiles').select('full_name,role,active').eq('id',(await client.auth.getUser()).data.user.id).single();
    if(p.error||!p.data||!p.data.active){await client.auth.signOut();showLogin();message('loginMessage','Your account has no active club profile. Ask the Super Admin.',true);return}
    profile=p.data;$('userLine').textContent=(profile.full_name||'Club staff')+' • '+profile.role.replaceAll('_',' ');
-   showDashboard();await Promise.all([loadRegistrations(),loadNotifications()]);
+   showDashboard();$('inviteForm').classList.toggle('hidden',profile.role!=='super_admin');await Promise.all([loadRegistrations(),loadNotifications()]);
    document.querySelectorAll('[data-tab="registrations"]').forEach(b=>b.classList.toggle('hidden',!['super_admin','manager','finance','viewer'].includes(profile.role)));
  }
  async function loadRegistrations(){
@@ -79,7 +79,6 @@
  async function review(id,status){
    if(profile.role!=='super_admin')return;
    const note=prompt('Optional review note:')||null;
-   const {data:{session}}=await client.auth.getSession();
    const res=await client.functions.invoke('admin-api',{body:{action:'review_registration',registration_id:id,status,review_note:note}});
    if(res.error||res.data?.error){message('dashMessage',res.data?.error||res.error?.message||'Review failed',true);return}
    message('dashMessage','Registration '+status+'.');await loadRegistrations();await loadNotifications();
