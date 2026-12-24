@@ -139,14 +139,14 @@ begin
      or new.reviewed_by is distinct from old.reviewed_by
      or new.reviewed_at is distinct from old.reviewed_at
      or new.review_note is distinct from old.review_note then
-    if not public.is_super_admin() then
+    if not public.is_super_admin() and coalesce(auth.role(), '') <> 'service_role' then
       raise exception 'Only the Super Admin may approve or reject registrations';
     end if;
     if new.status = 'pending'::public.registration_status then
       new.reviewed_by = null;
       new.reviewed_at = null;
     else
-      new.reviewed_by = auth.uid();
+      new.reviewed_by = coalesce(auth.uid(), new.reviewed_by);
       new.reviewed_at = now();
     end if;
   end if;
@@ -195,6 +195,7 @@ using (
     'super_admin'::public.club_role,
     'manager'::public.club_role,
     'finance'::public.club_role,
+    'media_manager'::public.club_role,
     'viewer'::public.club_role
   )
 );
@@ -220,7 +221,8 @@ on public.audit_logs for select to authenticated
 using (public.is_super_admin());
 
 revoke all on public.notifications from anon, authenticated;
-grant select, update on public.notifications to authenticated;
+grant select on public.notifications to authenticated;
+grant update (read_at) on public.notifications to authenticated;
 revoke all on public.audit_logs from anon, authenticated;
 grant select on public.audit_logs to authenticated;
 
