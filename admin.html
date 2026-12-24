@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#081b35"><title>Kigali Eagles | Admin Portal</title>
+<style>
+:root{--navy:#081b35;--navy2:#102b4e;--gold:#d7ad54;--ink:#172337;--muted:#657286;--line:#e5e8ed;--bg:#f3f5f8;--green:#16744f;--red:#a33}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}button,input,textarea{font:inherit}.top{background:var(--navy);color:white;padding:18px 4%;display:flex;align-items:center;justify-content:space-between;gap:15px}.brand{font-weight:850;letter-spacing:.04em}.brand small{display:block;color:var(--gold);font-size:10px;letter-spacing:.2em}.wrap{width:min(1100px,92%);margin:34px auto}.panel{background:white;border:1px solid var(--line);border-radius:13px;padding:24px;box-shadow:0 12px 35px #081b350b}.login{max-width:440px;margin:55px auto}.muted{color:var(--muted);font-size:13px}.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:800;margin-bottom:6px}.field input{width:100%;padding:12px;border:1px solid #d5dce6;border-radius:7px}.btn{border:0;border-radius:7px;padding:11px 16px;background:var(--gold);font-weight:800;cursor:pointer}.btn.dark{background:var(--navy);color:white}.btn.ghost{background:white;border:1px solid var(--line)}.btn:disabled{opacity:.5;cursor:not-allowed}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0}.stat{background:#f8f9fb;border:1px solid var(--line);border-radius:9px;padding:17px}.stat strong{display:block;font-size:25px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.tab{padding:9px 13px;border:1px solid var(--line);border-radius:7px;background:white;cursor:pointer;font-weight:700}.tab.active{background:var(--navy);color:white}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:11px;text-transform:uppercase;color:var(--muted)}.pill{display:inline-block;border-radius:30px;padding:4px 9px;background:#fff3d6;color:#765719;font-size:11px;font-weight:800}.pill.approved{background:#e4f5ed;color:var(--green)}.pill.rejected{background:#fdeaea;color:var(--red)}.message{padding:11px 13px;border-radius:8px;background:#fff7e6;color:#6b4b12;margin:12px 0;font-size:13px}.message.error{background:#fdeaea;color:#8a2424}.hidden{display:none!important}.empty{padding:25px;text-align:center;color:var(--muted)}.actions{display:flex;gap:6px}.small{font-size:11px;padding:6px 9px}.notice{font-size:12px;color:var(--muted);margin-top:15px}@media(max-width:700px){.grid{grid-template-columns:1fr}.panel{padding:17px}.wrap{margin:20px auto}}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand">🦅 KIGALI EAGLES<small>SECURE CLUB ADMINISTRATION</small></div><a href="index.html" style="color:#fff;text-decoration:none;font-size:13px">← Public website</a></header>
+<main class="wrap">
+<section class="panel login" id="loginPanel">
+<h1 style="margin:0 0 5px">Admin sign in</h1><p class="muted">Sign in with an account created by the club Super Admin.</p>
+<div id="loginMessage" class="message hidden" role="status"></div>
+<form id="loginForm"><div class="field"><label>Email address</label><input id="email" type="email" autocomplete="username" required value="angerobertnshutinzima@gmail.com"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password" required></div><button class="btn dark" id="loginButton" type="submit" style="width:100%">Sign in securely</button></form>
+<p class="notice">No public sign-up is available. Staff accounts must be created through a trusted Super Admin process.</p>
+</section>
+<section id="dashboard" class="hidden">
+<div class="row"><div><div class="muted">KIGALI EAGLES / ADMIN</div><h1 style="margin:4px 0">Club dashboard</h1><div class="muted" id="userLine"></div></div><button class="btn ghost" id="logoutButton">Sign out</button></div>
+<div id="dashMessage" class="message hidden" role="status"></div>
+<div class="grid"><div class="stat"><span class="muted">Total registrations</span><strong id="totalCount">0</strong></div><div class="stat"><span class="muted">Pending review</span><strong id="pendingCount">0</strong></div><div class="stat"><span class="muted">Approved</span><strong id="approvedCount">0</strong></div></div>
+<div class="panel">
+<div class="tabs"><button class="tab active" data-tab="registrations">Registrations</button><button class="tab" data-tab="notifications">Notifications</button><button class="tab" data-tab="access">Roles & access</button></div>
+<section id="registrationsTab"><div class="row"><h2>Membership applications</h2><button class="btn ghost small" id="refreshButton">Refresh</button></div><div class="tablewrap"><table><thead><tr><th>Member</th><th>Contact</th><th>Experience</th><th>Submitted</th><th>Status</th><th>Decision</th></tr></thead><tbody id="registrationRows"><tr><td colspan="6">Loading…</td></tr></tbody></table></div></section>
+<section id="notificationsTab" class="hidden"><h2>Dashboard notifications</h2><div id="notificationRows" class="muted">Loading…</div></section>
+<section id="accessTab" class="hidden"><h2>Staff roles</h2><p class="muted">Accounts and roles are controlled by the Super Admin. Role changes are protected by database policies.</p><ul><li><b>Super Admin:</b> full control; sole authority to approve or reject registrations.</li><li><b>Manager:</b> club operations and permitted member information.</li><li><b>Finance:</b> finance-related operational access.</li><li><b>Media Manager:</b> media and announcements (media tools are a later module).</li><li><b>Viewer:</b> read-only access.</li></ul><div class="message">Staff invitations are not enabled in this first dashboard build. They must be added through a protected server-side function; never put a service-role key in this page.</div></section>
+</div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script>
+(function(){
+ const cfg=window.KIGALI_EAGLES_SUPABASE||{};
+ const configured=!!(cfg.url&&cfg.anonKey&&window.supabase);
+ const $=id=>document.getElementById(id);
+ let client=null, profile=null, registrations=[];
+ function message(id,text,error=false){const el=$(id);el.textContent=text;el.classList.remove('hidden','error');if(error)el.classList.add('error')}
+ function clearMessage(id){$(id).classList.add('hidden')}
+ function showLogin(){ $('loginPanel').classList.remove('hidden');$('dashboard').classList.add('hidden') }
+ function showDashboard(){ $('loginPanel').classList.add('hidden');$('dashboard').classList.remove('hidden') }
+ function fmt(v){return v?new Date(v).toLocaleString():'—'}
+ async function loadDashboard(){
+   const p=await client.from('profiles').select('full_name,role,active').eq('id',(await client.auth.getUser()).data.user.id).single();
+   if(p.error||!p.data||!p.data.active){await client.auth.signOut();showLogin();message('loginMessage','Your account has no active club profile. Ask the Super Admin.',true);return}
+   profile=p.data;$('userLine').textContent=(profile.full_name||'Club staff')+' • '+profile.role.replaceAll('_',' ');
+   showDashboard();await Promise.all([loadRegistrations(),loadNotifications()]);
+   document.querySelectorAll('[data-tab="registrations"]').forEach(b=>b.classList.toggle('hidden',!['super_admin','manager','finance','viewer'].includes(profile.role)));
+ }
+ async function loadRegistrations(){
+   const body=$('registrationRows');body.innerHTML='<tr><td colspan="6">Loading…</td></tr>';
+   const res=await client.from('registrations').select('id,full_name,email,phone,experience,status,created_at').order('created_at',{ascending:false}).limit(200);
+   if(res.error){body.innerHTML='<tr><td colspan="6">Could not load registrations.</td></tr>';message('dashMessage',res.error.message,true);return}
+   registrations=res.data||[];$('totalCount').textContent=registrations.length;$('pendingCount').textContent=registrations.filter(x=>x.status==='pending').length;$('approvedCount').textContent=registrations.filter(x=>x.status==='approved').length;
+   body.innerHTML='';
+   if(!registrations.length){body.innerHTML='<tr><td colspan="6" class="empty">No registrations yet.</td></tr>';return}
+   registrations.forEach(r=>{
+     const tr=document.createElement('tr');
+     const cells=[r.full_name,r.email+'\n'+r.phone,r.experience||'—',fmt(r.created_at)];
+     cells.forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i===1)td.style.whiteSpace='pre-line';tr.appendChild(td)});
+     const status=document.createElement('td'),pill=document.createElement('span');pill.className='pill '+r.status;pill.textContent=r.status;status.appendChild(pill);tr.appendChild(status);
+     const action=document.createElement('td');
+     if(profile.role==='super_admin'&&r.status==='pending'){
+       [['Approve','approved'],['Reject','rejected']].forEach(([label,value])=>{const b=document.createElement('button');b.className='btn small '+(value==='approved'?'dark':'ghost');b.textContent=label;b.addEventListener('click',()=>review(r.id,value));action.appendChild(b);action.appendChild(document.createTextNode(' '))});
+     }else action.textContent=profile.role==='super_admin'?'Reviewed':'View only';
+     tr.appendChild(action);body.appendChild(tr);
+   });
+ }
+ async function review(id,status){
+   if(profile.role!=='super_admin')return;
+   const note=prompt('Optional review note:')||null;
+   const res=await client.from('registrations').update({status,review_note:note}).eq('id',id);
+   if(res.error){message('dashMessage',res.error.message,true);return}
+   message('dashMessage','Registration '+status+'.');await loadRegistrations();
+ }
+ async function loadNotifications(){
+   const host=$('notificationRows');const res=await client.from('notifications').select('id,title,body,event_type,created_at,read_at').order('created_at',{ascending:false}).limit(50);
+   if(res.error){host.textContent='Notifications are not available: '+res.error.message;return}
+   host.innerHTML='';
+   if(!res.data.length){host.textContent='No notifications yet.';return}
+   res.data.forEach(n=>{const item=document.createElement('article');item.style.cssText='padding:13px 0;border-bottom:1px solid #e5e8ed';const h=document.createElement('b');h.textContent=n.title;const p=document.createElement('p');p.textContent=n.body;p.style.margin='5px 0';const small=document.createElement('small');small.className='muted';small.textContent=fmt(n.created_at)+(n.read_at?' • Read':' • New');item.append(h,p,small);host.appendChild(item)});
+ }
+ $('loginForm').addEventListener('submit',async e=>{e.preventDefault();clearMessage('loginMessage');if(!configured){message('loginMessage','Supabase is not configured yet. Follow supabase/SETUP.md first.',true);return}
+ $('loginButton').disabled=true;$('loginButton').textContent='Signing in…';
+ const res=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+ $('loginButton').disabled=false;$('loginButton').textContent='Sign in securely';
+ if(res.error){message('loginMessage',res.error.message,true);return}await loadDashboard();
+ });
+ $('logoutButton').addEventListener('click',async()=>{await client.auth.signOut();profile=null;showLogin()});
+ $('refreshButton').addEventListener('click',()=>{loadRegistrations();loadNotifications()});
+ document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['registrations','notifications','access'].forEach(x=>$(x+'Tab').classList.toggle('hidden',x!==b.dataset.tab))}));
+ if(configured){client=window.supabase.createClient(cfg.url,cfg.anonKey);client.auth.getSession().then(({data})=>{if(data.session)loadDashboard()})}
+ else message('loginMessage','Setup required: add your Supabase Project URL and anon public key to supabase-config.js.',true);
+})();
+</script>
+</body></html>
