@@ -202,12 +202,12 @@ if(supabaseClient){
    download.addEventListener('click',async()=>{
     const original=download.textContent;download.disabled=true;download.textContent='Preparing download…';
     try{
-     const result=await supabaseClient.storage.from('club-gallery').download(photo.storage_path);
-     if(result.error)throw result.error;
-     const blobUrl=URL.createObjectURL(result.data);
-     const link=document.createElement('a');link.href=blobUrl;link.download=(photo.title||'kigali-eagles-photo').replace(/[^a-z0-9._-]+/gi,'-')+'.'+(result.data.type==='image/png'?'png':result.data.type==='image/webp'?'webp':result.data.type==='image/gif'?'gif':'jpg');
-     document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(blobUrl),60000);
-     let toast=document.getElementById('galleryDownloadToast');if(!toast){toast=document.createElement('div');toast.id='galleryDownloadToast';toast.setAttribute('role','status');toast.style.cssText='position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:9999;padding:12px 19px;border-radius:999px;background:#103d2c;color:#fff;font-size:13px;font-weight:800;box-shadow:0 8px 28px #0004;opacity:0;transition:opacity .2s ease;pointer-events:none;white-space:nowrap';document.body.append(toast)}toast.textContent='✓ Saved to file';toast.style.opacity='1';clearTimeout(window.galleryDownloadToastTimer);window.galleryDownloadToastTimer=setTimeout(()=>{toast.style.opacity='0'},2600);
+     const ext=(photo.url.split('?')[0].match(/\.(png|webp|gif|jpeg|jpg)$/i)||[])[1]||'jpg';
+     const filename=(photo.title||'kigali-eagles-photo').replace(/[^a-z0-9._-]+/gi,'-')+'.'+ext;
+     const separator=photo.url.includes('?')?'&':'?';
+     const downloadUrl=photo.url+separator+'download='+encodeURIComponent(filename);
+     window.location.href=downloadUrl;
+     let toast=document.getElementById('galleryDownloadToast');if(!toast){toast=document.createElement('div');toast.id='galleryDownloadToast';toast.setAttribute('role','status');toast.style.cssText='position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:9999;padding:12px 19px;border-radius:999px;background:#103d2c;color:#fff;font-size:13px;font-weight:800;box-shadow:0 8px 28px #0004;opacity:0;transition:opacity .2s ease;pointer-events:none;white-space:nowrap';document.body.append(toast)}toast.textContent='✓ Download started';toast.style.opacity='1';clearTimeout(window.galleryDownloadToastTimer);window.galleryDownloadToastTimer=setTimeout(()=>{toast.style.opacity='0'},2600);
     }catch(err){alert('Could not download this photo. Please try again.');}
     finally{download.disabled=false;download.textContent=original}
    });
