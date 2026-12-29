@@ -13,6 +13,9 @@ alter table public.site_content add constraint site_content_slug_check check (sl
 alter table public.site_content drop constraint if exists site_content_body_check;
 alter table public.site_content add constraint site_content_body_check check (char_length(body) between 1 and 12000);
 alter table public.site_content enable row level security;
+
+-- Allow signed-in users to read their own profile; RLS still limits visible rows.
+grant select on public.profiles to authenticated;
 grant select on public.site_content to anon, authenticated;
 grant insert, update on public.site_content to authenticated;
 drop policy if exists "public can read published website content" on public.site_content;
