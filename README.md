@@ -8,7 +8,7 @@ Responsive public website and a Supabase-backed admin portal for Kigali Eagles.
 
 ## Backend
 - `supabase/schema.sql` — database schema, roles, row-level security and audit tables.
-- `supabase/functions/admin-api` — protected staff invitation and registration review actions.
+- `smart-responder` Edge Function — protected staff invitation and registration review actions.
 - `supabase/functions/registration-webhook` — notifies active Super Admins when a new registration is received.
 - `supabase/SETUP.md` and `supabase/DEPLOYMENT.md` — setup instructions.
 
