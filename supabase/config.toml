@@ -1,6 +1,6 @@
 project_id = "kigali-eagles"
 
-[functions.admin-api]
+[functions.smart-responder]
 verify_jwt = true
 
 [functions.registration-webhook]
