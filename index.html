@@ -256,13 +256,13 @@ if(supabaseClient){
      const aboutGrid=document.querySelector('#about .twocol'),photo=aboutGrid?.querySelector('.photo');
      if(aboutGrid&&photo){
       const media=document.createElement('div');media.className='about-media-layout';
-      media.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch;min-width:0';
+      media.style.cssText='display:block;width:100%;min-width:0;margin:0 0 24px';
       host.style.cssText='display:block;margin:0;min-width:0;width:100%';
       const mediaFiles=item.attachments.filter(file=>file&&file.url&&((file.type||'').startsWith('image/')||(file.type||'').startsWith('video/')));
       const docs=item.attachments.filter(file=>file&&file.url&&!mediaFiles.includes(file));
       host.replaceChildren();
       const viewer=document.createElement('div');viewer.className='about-photo-viewer';viewer.style.cssText='position:relative;width:100%;min-width:0;overflow:hidden;border-radius:12px;background:#061326;box-shadow:0 10px 28px #071a3520';
-      const stage=document.createElement('div');stage.style.cssText='width:100%;height:320px;display:grid;place-items:center';
+      const stage=document.createElement('div');stage.style.cssText='width:100%;height:500px;display:grid;place-items:center';
       const controls=document.createElement('div');controls.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:#081b35;color:white';
       const caption=document.createElement('span');caption.style.cssText='font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1';
       const buttons=document.createElement('div');buttons.style.cssText='display:flex;gap:8px;flex-shrink:0';
@@ -283,10 +283,10 @@ if(supabaseClient){
       viewer.addEventListener('mouseleave',restartSlideTimer);
       renderSlide();restartSlideTimer();host.append(viewer);
       if(docs.length){const docList=document.createElement('div');docList.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin-top:10px';docs.forEach(file=>{const a=document.createElement('a');a.href=file.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='📎 '+(file.name||'Open attachment');a.className='btn outline';docList.append(a)});host.append(docList)}
-      photo.parentElement.insertBefore(media,photo);media.append(photo,host);
-      photo.style.cssText+=';width:100%;min-width:0;min-height:320px;height:320px;background-size:cover;background-position:center';
-      const copy=aboutGrid.querySelector('.copy');if(copy)copy.style.minWidth='0';
-      const style=document.createElement('style');style.textContent='@media(max-width:800px){#about .about-media-layout{grid-template-columns:1fr!important;gap:14px!important}#about .about-media-layout .photo{min-height:250px!important;height:250px!important}#about .about-photo-viewer>div:first-child{height:280px!important}}';document.head.append(style);
+      photo.parentElement.insertBefore(media,photo);media.append(host);photo.remove();
+      aboutGrid.style.cssText='display:flex;flex-direction:column;gap:22px;align-items:stretch';
+      const copy=aboutGrid.querySelector('.copy');if(copy){copy.style.minWidth='0';copy.style.width='100%'}
+      const style=document.createElement('style');style.textContent='#about .about-photo-viewer>div:first-child{height:500px!important}@media(max-width:800px){#about .about-photo-viewer>div:first-child{height:380px!important}}';document.head.append(style);
      }else anchor.insertAdjacentElement('afterend',host);
     }else anchor.insertAdjacentElement('afterend',host);
    }
