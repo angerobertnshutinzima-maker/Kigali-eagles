@@ -16,6 +16,8 @@
 <div id="loginMessage" class="message hidden" role="status"></div>
 <form id="loginForm"><div class="field"><label>Email address</label><input id="email" type="email" autocomplete="username" required ></div><div class="field"><label for="password">Password</label><div class="password-control"><input id="password" type="password" autocomplete="current-password" required><button class="password-toggle" type="button" data-toggle-password="password" aria-controls="password" aria-pressed="false">Show</button></div></div><button class="btn dark" id="loginButton" type="submit" style="width:100%">Sign in securely</button></form>
 <button class="btn ghost" id="resetButton" type="button" style="width:100%;margin-top:10px">Forgot password?</button>
+<button class="btn dark" id="magicLinkButton" type="button" style="width:100%;margin-top:10px">Email me a secure sign-in link</button>
+<p class="notice">A one-time login link will be sent to the Kigali Eagles club email.</p>
 <form id="newPasswordForm" class="hidden" style="margin-top:18px">
 <div class="field"><label for="newPassword">New password (at least 8 characters)</label><div class="password-control"><input id="newPassword" type="password" minlength="8" autocomplete="new-password" required><button class="password-toggle" type="button" data-toggle-password="newPassword" aria-controls="newPassword" aria-pressed="false">Show</button></div></div>
 <button class="btn dark" type="submit" style="width:100%">Save new password</button>
@@ -91,6 +93,34 @@
 <div class="field"><label>MTN MoMo donation number</label><input id="setting-momoNumber" maxlength="40"></div></article>
 <article class="panel" style="padding:16px"><h3>Contact section</h3>
 <div class="field"><label>Heading</label><input id="setting-contactTitle" maxlength="160"></div><div class="field"><label>Introduction</label><textarea id="setting-contactIntro" rows="3" maxlength="1200"></textarea></div></article>
+<article class="panel" style="padding:16px"><h3>Team & leadership</h3>
+<div class="field"><label>Team section title</label><input id="setting-teamTitle" maxlength="160"></div>
+<div class="field"><label>Introduction</label><textarea id="setting-teamIntro" rows="2" maxlength="1000"></textarea></div>
+<div class="field"><label>Team members (one per line: Name | Role | Short bio)</label><textarea id="setting-teamMembers" rows="6" maxlength="3000" placeholder="Club President | Leadership | Leads the club"></textarea></div></article>
+<article class="panel" style="padding:16px"><h3>Activities & events</h3>
+<div class="field"><label>Section title</label><input id="setting-eventsTitle" maxlength="160"></div>
+<div class="field"><label>Introduction</label><textarea id="setting-eventsIntro" rows="2" maxlength="1000"></textarea></div>
+<div class="field"><label>Activities / events (one per line: Title | Date or frequency | Description)</label><textarea id="setting-eventsList" rows="6" maxlength="4000" placeholder="Weekly training | Every Saturday | Join our friendly training session"></textarea></div></article>
+<article class="panel" style="padding:16px"><h3>All other section headings</h3>
+<div class="field"><label>About section label</label><input id="setting-aboutEyebrow" maxlength="100"></div>
+<div class="field"><label>Benefits section label</label><input id="setting-benefitsEyebrow" maxlength="100"></div>
+<div class="field"><label>Vision & mission section heading</label><input id="setting-directionTitle" maxlength="160"></div>
+<div class="field"><label>Gallery section label</label><input id="setting-galleryEyebrow" maxlength="100"></div>
+<div class="field"><label>Gallery title</label><input id="setting-galleryTitle" maxlength="160"></div>
+<div class="field"><label>Gallery introduction</label><textarea id="setting-galleryIntro" rows="2" maxlength="1000"></textarea></div>
+<div class="field"><label>Registration form title</label><input id="setting-registrationFormTitle" maxlength="160"></div>
+<div class="field"><label>Donation section label</label><input id="setting-donateEyebrow" maxlength="100"></div>
+<div class="field"><label>Contact section label</label><input id="setting-contactEyebrow" maxlength="100"></div></article>
+<article class="panel" style="padding:16px"><h3>Donation options & public copy</h3>
+<div class="field"><label>MTN donation card title</label><input id="setting-momoTitle" maxlength="120"></div><div class="field"><label>MTN donation card text</label><textarea id="setting-momoBody" rows="2" maxlength="800"></textarea></div>
+<div class="field"><label>Equipment donation title</label><input id="setting-equipmentTitle" maxlength="120"></div><div class="field"><label>Equipment donation text</label><textarea id="setting-equipmentBody" rows="2" maxlength="800"></textarea></div>
+<div class="field"><label>Partnership title</label><input id="setting-partnerTitle" maxlength="120"></div><div class="field"><label>Partnership text</label><textarea id="setting-partnerBody" rows="2" maxlength="800"></textarea></div>
+<div class="field"><label>Donation notice</label><textarea id="setting-donationNotice" rows="3" maxlength="1200"></textarea></div></article>
+<article class="panel" style="padding:16px"><h3>Quick stats & strategy cards</h3>
+<div class="field"><label>Stat 1 heading</label><input id="setting-stat1Title" maxlength="100"></div><div class="field"><label>Stat 1 caption</label><input id="setting-stat1Body" maxlength="100"></div>
+<div class="field"><label>Stat 2 heading</label><input id="setting-stat2Title" maxlength="100"></div><div class="field"><label>Stat 2 caption</label><input id="setting-stat2Body" maxlength="100"></div>
+<div class="field"><label>Stat 3 heading</label><input id="setting-stat3Title" maxlength="100"></div><div class="field"><label>Stat 3 caption</label><input id="setting-stat3Body" maxlength="100"></div>
+<div class="field"><label>Strategy cards (one per line: Title | Description)</label><textarea id="setting-strategyCards" rows="5" maxlength="2000"></textarea></div></article>
 </div>
 <div class="actions"><button class="btn ghost" id="siteSettingsDraft">Save all as draft</button><button class="btn dark" id="siteSettingsPublish">Publish all settings</button></div>
 <p class="notice">These settings change public website text and display. Never enter passwords, private keys or confidential member information here.</p>
@@ -116,7 +146,7 @@
  const configured=!!(cfg.url&&cfg.anonKey&&window.supabase);
  const $=id=>document.getElementById(id);
  let client=null, profile=null, registrations=[], dashboardLoading=false; const PHOTO_BUCKET='club-gallery'; const CONTENT_KEYS=['home','about','vision','mission'];
- const SITE_SETTING_KEYS=['location','mapUrl','hours','fontFamily','fontSize','topbarTagline','footerTagline','publicEmail','publicPhone','whatsapp','instagram','benefitsTitle','benefitsIntro','benefit1Title','benefit1Body','benefit2Title','benefit2Body','benefit3Title','benefit3Body','registerTitle','registerIntro','registerButton','donateTitle','donateIntro','momoNumber','contactTitle','contactIntro'];
+ const SITE_SETTING_KEYS=['location','mapUrl','hours','fontFamily','fontSize','topbarTagline','footerTagline','publicEmail','publicPhone','whatsapp','instagram','benefitsTitle','benefitsIntro','benefit1Title','benefit1Body','benefit2Title','benefit2Body','benefit3Title','benefit3Body','registerTitle','registerIntro','registerButton','donateTitle','donateIntro','momoNumber','contactTitle','contactIntro','teamTitle','teamIntro','teamMembers','eventsTitle','eventsIntro','eventsList','aboutEyebrow','benefitsEyebrow','directionTitle','galleryEyebrow','galleryTitle','galleryIntro','registrationFormTitle','donateEyebrow','contactEyebrow','momoTitle','momoBody','equipmentTitle','equipmentBody','partnerTitle','partnerBody','donationNotice','stat1Title','stat1Body','stat2Title','stat2Body','stat3Title','stat3Body','strategyCards'];
  function message(id,text,error=false){const el=$(id);el.textContent=text;el.classList.remove('hidden','error');if(error)el.classList.add('error')}
  function clearMessage(id){$(id).classList.add('hidden')}
  document.querySelectorAll('[data-toggle-password]').forEach(button=>{
@@ -338,6 +368,15 @@
    $('newPasswordForm').classList.add('hidden');$('loginForm').classList.remove('hidden');$('resetButton').classList.remove('hidden');$('loginForm').reset();
    message('loginMessage','Password updated successfully. Sign in with your new password.');
    await client.auth.signOut();
+ });
+ $('magicLinkButton').addEventListener('click',async()=>{
+   clearMessage('loginMessage');
+   if(!configured){message('loginMessage','Supabase is not configured yet.',true);return}
+   const button=$('magicLinkButton');button.disabled=true;button.textContent='Sending secure link…';
+   const {error}=await client.auth.signInWithOtp({email:'Kigali.eagles.pickleball.club@gmail.com',options:{emailRedirectTo:window.location.origin+window.location.pathname,shouldCreateUser:false}});
+   button.disabled=false;button.textContent='Email me a secure sign-in link';
+   if(error){message('loginMessage','Could not send sign-in link: '+error.message,true);return}
+   message('loginMessage','A secure sign-in link was requested for the club email. Check Inbox and Spam.');
  });
  $('resetButton').addEventListener('click',async()=>{
    clearMessage('loginMessage');
