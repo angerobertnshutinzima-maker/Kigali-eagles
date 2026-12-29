@@ -49,8 +49,7 @@ const bookingDateInput=document.getElementById('bookingDate');
 if(bookingDateInput){bookingDateInput.min=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Kigali',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
 const bookingHours=document.getElementById('bookingHours');
 const bookingTotal=document.getElementById('bookingTotal');
-function updateBookingTotal(){if(bookingTotal&&bookingHours)bookingTotal.value=(Number(bookingHours.value||1)*5000).toLocaleString('en-US')+' RWF'}
-bookingHours?.addEventListener('change',updateBookingTotal);updateBookingTotal();
+
 const bookingTimeInput=document.getElementById('bookingTime');
 const availabilityLabel=document.getElementById('bookingAvailability');
 let availabilityCheck=0;
@@ -65,7 +64,7 @@ async function checkCourtAvailability(){
  const {data,error}=await supabaseClient.rpc('is_court_booking_available',{p_starts_at:start.toISOString(),p_ends_at:end.toISOString()});
  if(token!==availabilityCheck)return;
  if(error){availabilityLabel.textContent='Availability will be confirmed when you submit the request.';return}
- availabilityLabel.textContent=data?'This time appears available. Your booking is not confirmed until payment is checked.':'This time is already reserved or awaiting confirmation. Choose another time.';
+ availabilityLabel.textContent=data?'This time appears available. The club must still confirm your booking.':'This time is already reserved or awaiting confirmation. Choose another time.';
 }
 const bookingTypeInput=document.getElementById('bookingType');
 function updateBookingMode(){
