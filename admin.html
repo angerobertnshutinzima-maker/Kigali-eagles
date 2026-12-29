@@ -16,6 +16,10 @@
 <div id="loginMessage" class="message hidden" role="status"></div>
 <form id="loginForm"><div class="field"><label>Email address</label><input id="email" type="email" autocomplete="username" required ></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password" required></div><button class="btn dark" id="loginButton" type="submit" style="width:100%">Sign in securely</button></form>
 <button class="btn ghost" id="resetButton" type="button" style="width:100%;margin-top:10px">Forgot password?</button>
+<form id="newPasswordForm" class="hidden" style="margin-top:18px">
+<div class="field"><label>New password (at least 8 characters)</label><input id="newPassword" type="password" minlength="8" autocomplete="new-password" required></div>
+<button class="btn dark" type="submit" style="width:100%">Save new password</button>
+</form>
 <p class="notice">No public sign-up is available. Staff accounts must be created through a trusted Super Admin process.</p>
 </section>
 <section id="dashboard" class="hidden">
@@ -97,6 +101,16 @@
  $('loginButton').disabled=false;$('loginButton').textContent='Sign in securely';
  if(res.error){message('loginMessage',res.error.message,true);return}await loadDashboard();
  });
+ $('newPasswordForm').addEventListener('submit',async e=>{
+   e.preventDefault();clearMessage('loginMessage');
+   const password=$('newPassword').value;
+   if(password.length<8){message('loginMessage','Use at least 8 characters for your new password.',true);return}
+   const {error}=await client.auth.updateUser({password});
+   if(error){message('loginMessage',error.message,true);return}
+   $('newPasswordForm').classList.add('hidden');$('loginForm').classList.remove('hidden');$('resetButton').classList.remove('hidden');$('loginForm').reset();
+   message('loginMessage','Password updated successfully. Sign in with your new password.');
+   await client.auth.signOut();
+ });
  $('resetButton').addEventListener('click',async()=>{
    clearMessage('loginMessage');
    if(!configured){message('loginMessage','Supabase is not configured yet.',true);return}
@@ -123,7 +137,7 @@
    client=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
    client.auth.onAuthStateChange((event,session)=>{
      if(event==='SIGNED_OUT'){profile=null;showLogin()}
-     if(event==='PASSWORD_RECOVERY'){message('loginMessage','Password reset link verified. Follow the instructions from your email to set a new password.')}
+     if(event==='PASSWORD_RECOVERY'){$('loginForm').classList.add('hidden');$('resetButton').classList.add('hidden');$('newPasswordForm').classList.remove('hidden');message('loginMessage','Password reset link verified. Enter your new password below.')}
      if(session&&event==='SIGNED_IN'){setTimeout(()=>loadDashboard(),0)}
    });
    client.auth.getSession().then(({data,error})=>{
