@@ -58,3 +58,24 @@ create policy "super admin updates court bookings"
   with check (public.is_super_admin());
 
 -- The club must verify each MoMo transaction manually before confirming a booking.
+
+-- Return only whether a requested time range is available; no customer data is exposed.
+create or replace function public.is_court_booking_available(
+  p_starts_at timestamptz,
+  p_ends_at timestamptz
+)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select p_ends_at > p_starts_at
+    and not exists (
+      select 1
+      from public.court_bookings b
+      where b.status in ('pending','confirmed')
+        and tstzrange(b.starts_at, b.ends_at, '[)') && tstzrange(p_starts_at, p_ends_at, '[)')
+    );
+$$;
+grant execute on function public.is_court_booking_available(timestamptz, timestamptz) to anon, authenticated;
