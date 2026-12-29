@@ -30,7 +30,7 @@ set full_name = excluded.full_name, role = 'super_admin', active = true;
 
 Do not share the password with anyone. Do not create staff accounts by inserting directly into `auth.users`.
 
-## 4. Team photo gallery\nThe updated schema creates the public-read `club-gallery` Storage bucket and a `club_photos` table. Only an active Super Admin can upload, publish, unpublish or delete photos. Uploads remain Draft until published. Run the updated full `schema.sql` in SQL Editor. Photos must be JPG, PNG or WebP and no larger than 8 MB.\n\n## 5. Open the admin portal
+## 4. Team photo gallery\nThe updated schema creates the public-read `club-gallery` Storage bucket and a `club_photos` table. Only an active Super Admin can upload, publish, unpublish or delete photos. Uploads remain Draft until published. Because the existing club schema is already installed, run only `supabase/gallery-setup.sql` in Supabase SQL Editor (do not rerun the full schema file). Photos must be JPG, PNG or WebP and no larger than 8 MB.\n\n## 5. Open the admin portal
 Publish the repository using GitHub Pages (Settings → Pages → Deploy from branch → main → /(root)), or use your configured hosting provider. Open `/admin.html`, sign in with the invited Super Admin email and password.
 
 ## 6. Important current limits
