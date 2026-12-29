@@ -30,10 +30,11 @@ set full_name = excluded.full_name, role = 'super_admin', active = true;
 
 Do not share the password with anyone. Do not create staff accounts by inserting directly into `auth.users`.
 
-## 4. Team photo gallery\nThe updated schema creates the public-read `club-gallery` Storage bucket and a `club_photos` table. Only an active Super Admin can upload, publish, unpublish or delete photos. Uploads remain Draft until published. Because the existing club schema is already installed, run only `supabase/gallery-setup.sql` in Supabase SQL Editor (do not rerun the full schema file). Photos must be JPG, PNG or WebP and no larger than 8 MB.\n\n## 5. Open the admin portal
+## 4. Team photo gallery\nThe updated schema creates the public-read `club-gallery` Storage bucket and a `club_photos` table. Only an active Super Admin can upload, publish, unpublish or delete photos. Uploads remain Draft until published. Because the existing club schema is already installed, run only `supabase/gallery-setup.sql` in Supabase SQL Editor (do not rerun the full schema file). Photos must be JPG, PNG or WebP and no larger than 8 MB.\n\n## 5. Website content editor
+The `supabase/content-manager-setup.sql` migration creates the secure `site_content` table. Run this SQL in Supabase SQL Editor. In Admin Dashboard, the Super Admin can edit Home, About Us, Our Vision and Our Mission, save Drafts, and Publish. Only published content appears publicly; the public website inserts text as plain text, not HTML.\n\n## 6. Open the admin portal
 Publish the repository using GitHub Pages (Settings → Pages → Deploy from branch → main → /(root)), or use your configured hosting provider. Open `/admin.html`, sign in with the invited Super Admin email and password.
 
-## 6. Important current limits
+## 7. Important current limits
 - The admin portal and public registration form are wired for Supabase, but neither will work until a real Supabase project is configured, the SQL is run, and `supabase-config.js` is filled in.
 - Staff invitations and approval actions use the protected `smart-responder` Edge Function; deploy it before using those dashboard actions.
 - New-registration email and dashboard notifications use the `registration-webhook` Edge Function and a Supabase Database Webhook; follow `DEPLOYMENT.md`.
