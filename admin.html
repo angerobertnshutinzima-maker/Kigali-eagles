@@ -29,8 +29,9 @@
 <div id="dashMessage" class="message hidden" role="status"></div>
 <div class="grid"><div class="stat"><span class="muted">Total registrations</span><strong id="totalCount">0</strong></div><div class="stat"><span class="muted">Pending review</span><strong id="pendingCount">0</strong></div><div class="stat"><span class="muted">Approved</span><strong id="approvedCount">0</strong></div></div>
 <div class="panel">
-<div class="tabs"><button class="tab active" data-tab="registrations">Registrations</button><button class="tab" data-tab="notifications">Notifications</button><button class="tab" data-tab="gallery" id="galleryTabButton">Photo gallery</button><button class="tab" data-tab="content" id="contentTabButton">Website content</button><button class="tab" data-tab="design" id="designTabButton">Cover & links</button><button class="tab" data-tab="access">Roles & access</button><button class="tab" data-tab="password">Change password</button><button class="tab" data-tab="siteSettings" id="siteSettingsTabButton">All site settings</button></div>
+<div class="tabs"><button class="tab active" data-tab="registrations">Registrations</button><button class="tab" data-tab="bookings" id="bookingTabButton">Court bookings</button><button class="tab" data-tab="notifications">Notifications</button><button class="tab" data-tab="gallery" id="galleryTabButton">Photo gallery</button><button class="tab" data-tab="content" id="contentTabButton">Website content</button><button class="tab" data-tab="design" id="designTabButton">Cover & links</button><button class="tab" data-tab="access">Roles & access</button><button class="tab" data-tab="password">Change password</button><button class="tab" data-tab="siteSettings" id="siteSettingsTabButton">All site settings</button></div>
 <section id="registrationsTab"><div class="row"><h2>Membership applications</h2><button class="btn ghost small" id="refreshButton">Refresh</button></div><div class="tablewrap"><table><thead><tr><th>Member</th><th>Contact</th><th>Experience</th><th>Submitted</th><th>Status</th><th>Decision</th></tr></thead><tbody id="registrationRows"><tr><td colspan="6">Loading…</td></tr></tbody></table></div></section>
+<section id="bookingsTab" class="hidden"><div class="row"><div><h2>Court bookings</h2><p class="muted">Verify the MTN MoMo transaction before confirming the requested court time.</p></div><button class="btn ghost small" id="bookingRefreshButton">Refresh bookings</button></div><div id="bookingAdminMessage" class="message hidden" role="status"></div><div class="tablewrap"><table><thead><tr><th>Customer</th><th>Date & time (Kigali)</th><th>Duration</th><th>Amount</th><th>MTN transaction ID</th><th>Status</th><th>Decision</th></tr></thead><tbody id="bookingRows"><tr><td colspan="7">Loading…</td></tr></tbody></table></div></section>
 <section id="notificationsTab" class="hidden"><h2>Dashboard notifications</h2><div id="notificationRows" class="muted">Loading…</div></section>
 <section id="galleryTab" class="hidden">
 <div class="row"><div><h2>Team photo gallery</h2><p class="muted">Upload photos as drafts, then publish them to the public website.</p></div><button class="btn ghost small" id="galleryRefresh">Refresh</button></div>
@@ -198,8 +199,8 @@
       showDashboard();
       $('inviteForm').classList.toggle('hidden',profile.role!=='super_admin');
       $('galleryTabButton').classList.toggle('hidden',profile.role!=='super_admin');
-      $('contentTabButton').classList.toggle('hidden',profile.role!=='super_admin');$('designTabButton').classList.toggle('hidden',profile.role!=='super_admin');$('siteSettingsTabButton').classList.toggle('hidden',profile.role!=='super_admin');
-      await Promise.all([loadRegistrations(),loadNotifications()]);
+      $('contentTabButton').classList.toggle('hidden',profile.role!=='super_admin');$('designTabButton').classList.toggle('hidden',profile.role!=='super_admin');$('siteSettingsTabButton').classList.toggle('hidden',profile.role!=='super_admin');$('bookingTabButton').classList.toggle('hidden',profile.role!=='super_admin');
+      await Promise.all([loadRegistrations(),loadNotifications(),loadBookings()]);
       if(profile.role==='super_admin')await Promise.all([loadGallery(),loadSiteContent(),loadDesign(),loadSiteSettings()]);
       document.querySelectorAll('[data-tab="registrations"]').forEach(b=>b.classList.toggle('hidden',!['super_admin','manager','finance','viewer'].includes(profile.role)));
     }catch(error){
@@ -346,6 +347,37 @@
  }
  $('siteSettingsDraft').addEventListener('click',()=>saveSiteSettings(false));
  $('siteSettingsPublish').addEventListener('click',()=>saveSiteSettings(true));
+ async function loadBookings(){
+   const body=$('bookingRows');
+   if(profile?.role!=='super_admin'){body.innerHTML='<tr><td colspan="7">Super Admin access required.</td></tr>';return}
+   body.innerHTML='<tr><td colspan="7">Loading…</td></tr>';
+   const res=await client.from('court_bookings').select('id,full_name,email,phone,starts_at,ends_at,duration_hours,amount_rwf,payment_reference,status,created_at').order('starts_at',{ascending:false}).limit(250);
+   if(res.error){body.innerHTML='<tr><td colspan="7">Could not load bookings. Run supabase/court-bookings-setup.sql in Supabase SQL Editor first.</td></tr>';message('bookingAdminMessage','Bookings table is not ready: '+res.error.message,true);return}
+   body.innerHTML='';
+   if(!res.data?.length){body.innerHTML='<tr><td colspan="7" class="empty">No court bookings yet.</td></tr>';return}
+   res.data.forEach(r=>{
+     const tr=document.createElement('tr');
+     const customer=document.createElement('td');customer.textContent=r.full_name+'\n'+r.phone+'\n'+r.email;customer.style.whiteSpace='pre-line';tr.appendChild(customer);
+     const date=document.createElement('td');date.textContent=new Date(r.starts_at).toLocaleString('en-GB',{timeZone:'Africa/Kigali'})+' – '+new Date(r.ends_at).toLocaleTimeString('en-GB',{timeZone:'Africa/Kigali',hour:'2-digit',minute:'2-digit'});date.style.whiteSpace='pre-line';tr.appendChild(date);
+     [r.duration_hours+' hour(s)',Number(r.amount_rwf).toLocaleString('en-US')+' RWF',r.payment_reference].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});
+     const status=document.createElement('td'),pill=document.createElement('span');pill.className='pill '+(r.status==='confirmed'?'approved':r.status==='rejected'||r.status==='cancelled'?'rejected':'');pill.textContent=r.status;status.appendChild(pill);tr.appendChild(status);
+     const action=document.createElement('td');
+     if(r.status==='pending'){
+       [['Confirm','confirmed'],['Reject','rejected']].forEach(([label,value])=>{const b=document.createElement('button');b.className='btn small '+(value==='confirmed'?'dark':'ghost');b.textContent=label;b.addEventListener('click',()=>updateBookingStatus(r.id,value));action.appendChild(b);action.appendChild(document.createTextNode(' '))});
+     }else action.textContent='Reviewed';
+     tr.appendChild(action);body.appendChild(tr);
+   });
+ }
+ async function updateBookingStatus(id,status){
+   if(profile?.role!=='super_admin')return;
+   const promptText=status==='confirmed'?'Confirm only after checking the MoMo payment. Continue?':'Reject this booking request?';
+   if(!confirm(promptText))return;
+   const {error}=await client.from('court_bookings').update({status,updated_at:new Date().toISOString()}).eq('id',id);
+   if(error){message('bookingAdminMessage','Could not update booking: '+error.message,true);return}
+   message('bookingAdminMessage','Booking marked '+status+'.');
+   await loadBookings();
+ }
+ $('bookingRefreshButton').addEventListener('click',loadBookings);
  async function loadNotifications(){
    const host=$('notificationRows');const res=await client.from('notifications').select('id,title,body,event_type,created_at,read_at').order('created_at',{ascending:false}).limit(50);
    if(res.error){host.textContent='Notifications are not available: '+res.error.message;return}
@@ -414,7 +446,7 @@
  });
  $('logoutButton').addEventListener('click',async()=>{await client.auth.signOut();profile=null;showLogin()});
  $('refreshButton').addEventListener('click',()=>{loadRegistrations();loadNotifications()});
- document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['registrations','notifications','gallery','content','design','access','password','siteSettings'].forEach(x=>$(x+'Tab').classList.toggle('hidden',x!==b.dataset.tab))}));
+ document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['registrations','bookings','notifications','gallery','content','design','access','password','siteSettings'].forEach(x=>$(x+'Tab').classList.toggle('hidden',x!==b.dataset.tab))}));
  if(configured){
    client=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
    client.auth.onAuthStateChange((event,session)=>{
