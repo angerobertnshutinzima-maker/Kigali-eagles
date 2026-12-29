@@ -70,7 +70,7 @@
  const cfg=window.KIGALI_EAGLES_SUPABASE||{};
  const configured=!!(cfg.url&&cfg.anonKey&&window.supabase);
  const $=id=>document.getElementById(id);
- let client=null, profile=null, registrations=[]; const PHOTO_BUCKET='club-gallery'; const CONTENT_KEYS=['home','about','vision','mission'];
+ let client=null, profile=null, registrations=[], dashboardLoading=false; const PHOTO_BUCKET='club-gallery'; const CONTENT_KEYS=['home','about','vision','mission'];
  function message(id,text,error=false){const el=$(id);el.textContent=text;el.classList.remove('hidden','error');if(error)el.classList.add('error')}
  function clearMessage(id){$(id).classList.add('hidden')}
  document.querySelectorAll('[data-toggle-password]').forEach(button=>{
@@ -86,13 +86,54 @@
  function showDashboard(){ $('loginPanel').classList.add('hidden');$('dashboard').classList.remove('hidden') }
  function fmt(v){return v?new Date(v).toLocaleString():'—'}
  async function loadDashboard(){
-   const p=await client.from('profiles').select('full_name,role,active').eq('id',(await client.auth.getUser()).data.user.id).single();
-   if(p.error||!p.data||!p.data.active){await client.auth.signOut();showLogin();message('loginMessage','Your account has no active club profile. Ask the Super Admin.',true);return}
-   profile=p.data;$('userLine').textContent=(profile.full_name||'Club staff')+' • '+profile.role.replaceAll('_',' ');
-   showDashboard();$('inviteForm').classList.toggle('hidden',profile.role!=='super_admin');$('galleryTabButton').classList.toggle('hidden',profile.role!=='super_admin');$('contentTabButton').classList.toggle('hidden',profile.role!=='super_admin');await Promise.all([loadRegistrations(),loadNotifications()]);if(profile.role==='super_admin'){await Promise.all([loadGallery(),loadSiteContent()]);}
-   document.querySelectorAll('[data-tab="registrations"]').forEach(b=>b.classList.toggle('hidden',!['super_admin','manager','finance','viewer'].includes(profile.role)));
- }
- async function loadRegistrations(){
+    if(dashboardLoading)return;
+    dashboardLoading=true;
+    try{
+      const sessionResult=await client.auth.getSession();
+      if(sessionResult.error){
+        showLogin();
+        message('loginMessage','Could not read your sign-in session: '+sessionResult.error.message,true);
+        return;
+      }
+      const userId=sessionResult.data?.session?.user?.id;
+      if(!userId){
+        showLogin();
+        message('loginMessage','Your sign-in session is missing. Please sign in again with your email and password.',true);
+        return;
+      }
+      const p=await client.from('profiles').select('full_name,role,active').eq('id',userId).maybeSingle();
+      if(p.error){
+        showLogin();
+        message('loginMessage','Signed in, but Supabase could not read your club profile: '+p.error.message,true);
+        return;
+      }
+      if(!p.data){
+        showLogin();
+        message('loginMessage','No club profile was found for this signed-in account. User ID: '+userId,true);
+        return;
+      }
+      if(!p.data.active){
+        showLogin();
+        message('loginMessage','Your club profile is inactive. Ask the Super Admin to activate it.',true);
+        return;
+      }
+      profile=p.data;
+      $('userLine').textContent=(profile.full_name||'Club staff')+' • '+profile.role.replaceAll('_',' ');
+      showDashboard();
+      $('inviteForm').classList.toggle('hidden',profile.role!=='super_admin');
+      $('galleryTabButton').classList.toggle('hidden',profile.role!=='super_admin');
+      $('contentTabButton').classList.toggle('hidden',profile.role!=='super_admin');
+      await Promise.all([loadRegistrations(),loadNotifications()]);
+      if(profile.role==='super_admin')await Promise.all([loadGallery(),loadSiteContent()]);
+      document.querySelectorAll('[data-tab="registrations"]').forEach(b=>b.classList.toggle('hidden',!['super_admin','manager','finance','viewer'].includes(profile.role)));
+    }catch(error){
+      showLogin();
+      message('loginMessage','Admin sign-in check failed: '+(error?.message||String(error)),true);
+    }finally{
+      dashboardLoading=false;
+    }
+  }
+  async function loadRegistrations(){
    const body=$('registrationRows');body.innerHTML='<tr><td colspan="6">Loading…</td></tr>';
    const res=await client.from('registrations').select('id,full_name,email,phone,experience,status,created_at').order('created_at',{ascending:false}).limit(200);
    if(res.error){body.innerHTML='<tr><td colspan="6">Could not load registrations.</td></tr>';message('dashMessage',res.error.message,true);return}
@@ -246,7 +287,6 @@
    client.auth.onAuthStateChange((event,session)=>{
      if(event==='SIGNED_OUT'){profile=null;showLogin()}
      if(event==='PASSWORD_RECOVERY'){$('loginForm').classList.add('hidden');$('resetButton').classList.add('hidden');$('newPasswordForm').classList.remove('hidden');message('loginMessage','Password reset link verified. Enter your new password below.')}
-     if(session&&event==='SIGNED_IN'){setTimeout(()=>loadDashboard(),0)}
    });
    client.auth.getSession().then(({data,error})=>{
      if(error){message('loginMessage','Could not restore your sign-in session. Please sign in again.',true);return}
