@@ -27,7 +27,7 @@
 <div id="dashMessage" class="message hidden" role="status"></div>
 <div class="grid"><div class="stat"><span class="muted">Total registrations</span><strong id="totalCount">0</strong></div><div class="stat"><span class="muted">Pending review</span><strong id="pendingCount">0</strong></div><div class="stat"><span class="muted">Approved</span><strong id="approvedCount">0</strong></div></div>
 <div class="panel">
-<div class="tabs"><button class="tab active" data-tab="registrations">Registrations</button><button class="tab" data-tab="notifications">Notifications</button><button class="tab" data-tab="gallery" id="galleryTabButton">Photo gallery</button><button class="tab" data-tab="access">Roles & access</button></div>
+<div class="tabs"><button class="tab active" data-tab="registrations">Registrations</button><button class="tab" data-tab="notifications">Notifications</button><button class="tab" data-tab="gallery" id="galleryTabButton">Photo gallery</button><button class="tab" data-tab="content" id="contentTabButton">Website content</button><button class="tab" data-tab="access">Roles & access</button></div>
 <section id="registrationsTab"><div class="row"><h2>Membership applications</h2><button class="btn ghost small" id="refreshButton">Refresh</button></div><div class="tablewrap"><table><thead><tr><th>Member</th><th>Contact</th><th>Experience</th><th>Submitted</th><th>Status</th><th>Decision</th></tr></thead><tbody id="registrationRows"><tr><td colspan="6">Loading…</td></tr></tbody></table></div></section>
 <section id="notificationsTab" class="hidden"><h2>Dashboard notifications</h2><div id="notificationRows" class="muted">Loading…</div></section>
 <section id="galleryTab" class="hidden">
@@ -42,6 +42,14 @@
 <button class="btn dark" id="photoUploadButton" type="submit">Upload as draft</button>
 </form>
 <h3>Uploaded photos</h3><div id="adminPhotoList" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))"><p class="muted">Loading photos…</p></div>
+</section>
+<section id="contentTab" class="hidden">
+<div class="row"><div><h2>Website content</h2><p class="muted">Write and publish the words visitors see on the public website.</p></div><button class="btn ghost small" id="contentRefresh">Refresh</button></div>
+<div id="contentMessage" class="message hidden" role="status"></div>
+<div id="contentEditors" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+<article class="panel" style="padding:16px"><h3>Home</h3><p class="muted">Welcome headline and introduction</p><div class="field"><label>Heading</label><input id="content-home-title" maxlength="160"></div><div class="field"><label>Text</label><textarea id="content-home-body" rows="5" maxlength="3000" style="width:100%;padding:12px;border:1px solid #d5dce6;border-radius:7px;resize:vertical"></textarea></div><div class="row"><span id="content-home-status" class="pill">Not saved</span><div class="actions"><button class="btn ghost small" data-save-content="home" data-publish="false">Save draft</button><button class="btn dark small" data-save-content="home" data-publish="true">Publish</button></div></div></article><article class="panel" style="padding:16px"><h3>About Us</h3><p class="muted">Who Kigali Eagles are</p><div class="field"><label>Heading</label><input id="content-about-title" maxlength="160"></div><div class="field"><label>Text</label><textarea id="content-about-body" rows="5" maxlength="3000" style="width:100%;padding:12px;border:1px solid #d5dce6;border-radius:7px;resize:vertical"></textarea></div><div class="row"><span id="content-about-status" class="pill">Not saved</span><div class="actions"><button class="btn ghost small" data-save-content="about" data-publish="false">Save draft</button><button class="btn dark small" data-save-content="about" data-publish="true">Publish</button></div></div></article><article class="panel" style="padding:16px"><h3>Our Vision</h3><p class="muted">The club's long-term direction</p><div class="field"><label>Heading</label><input id="content-vision-title" maxlength="160"></div><div class="field"><label>Text</label><textarea id="content-vision-body" rows="5" maxlength="3000" style="width:100%;padding:12px;border:1px solid #d5dce6;border-radius:7px;resize:vertical"></textarea></div><div class="row"><span id="content-vision-status" class="pill">Not saved</span><div class="actions"><button class="btn ghost small" data-save-content="vision" data-publish="false">Save draft</button><button class="btn dark small" data-save-content="vision" data-publish="true">Publish</button></div></div></article><article class="panel" style="padding:16px"><h3>Our Mission</h3><p class="muted">What the club works to achieve</p><div class="field"><label>Heading</label><input id="content-mission-title" maxlength="160"></div><div class="field"><label>Text</label><textarea id="content-mission-body" rows="5" maxlength="3000" style="width:100%;padding:12px;border:1px solid #d5dce6;border-radius:7px;resize:vertical"></textarea></div><div class="row"><span id="content-mission-status" class="pill">Not saved</span><div class="actions"><button class="btn ghost small" data-save-content="mission" data-publish="false">Save draft</button><button class="btn dark small" data-save-content="mission" data-publish="true">Publish</button></div></div></article>
+</div>
+<p class="notice">Published text appears on the public website. Saving a draft does not change what visitors see. Only the Super Admin can edit and publish content.</p>
 </section>
 <section id="accessTab" class="hidden"><h2>Staff roles</h2><p class="muted">Accounts and roles are controlled by the Super Admin. Role changes are protected by database policies.</p>
 <div id="inviteMessage" class="message hidden" role="status"></div>
@@ -62,7 +70,7 @@
  const cfg=window.KIGALI_EAGLES_SUPABASE||{};
  const configured=!!(cfg.url&&cfg.anonKey&&window.supabase);
  const $=id=>document.getElementById(id);
- let client=null, profile=null, registrations=[]; const PHOTO_BUCKET='club-gallery';
+ let client=null, profile=null, registrations=[]; const PHOTO_BUCKET='club-gallery'; const CONTENT_KEYS=['home','about','vision','mission'];
  function message(id,text,error=false){const el=$(id);el.textContent=text;el.classList.remove('hidden','error');if(error)el.classList.add('error')}
  function clearMessage(id){$(id).classList.add('hidden')}
  function showLogin(){ $('loginPanel').classList.remove('hidden');$('dashboard').classList.add('hidden') }
@@ -72,7 +80,7 @@
    const p=await client.from('profiles').select('full_name,role,active').eq('id',(await client.auth.getUser()).data.user.id).single();
    if(p.error||!p.data||!p.data.active){await client.auth.signOut();showLogin();message('loginMessage','Your account has no active club profile. Ask the Super Admin.',true);return}
    profile=p.data;$('userLine').textContent=(profile.full_name||'Club staff')+' • '+profile.role.replaceAll('_',' ');
-   showDashboard();$('inviteForm').classList.toggle('hidden',profile.role!=='super_admin');$('galleryTabButton').classList.toggle('hidden',profile.role!=='super_admin');await Promise.all([loadRegistrations(),loadNotifications()]);if(profile.role==='super_admin')await loadGallery();
+   showDashboard();$('inviteForm').classList.toggle('hidden',profile.role!=='super_admin');$('galleryTabButton').classList.toggle('hidden',profile.role!=='super_admin');$('contentTabButton').classList.toggle('hidden',profile.role!=='super_admin');await Promise.all([loadRegistrations(),loadNotifications()]);if(profile.role==='super_admin'){await Promise.all([loadGallery(),loadSiteContent()]);}
    document.querySelectorAll('[data-tab="registrations"]').forEach(b=>b.classList.toggle('hidden',!['super_admin','manager','finance','viewer'].includes(profile.role)));
  }
  async function loadRegistrations(){
@@ -154,6 +162,31 @@
  });
  $('galleryRefresh').addEventListener('click',loadGallery);
 
+
+ async function loadSiteContent(){
+   const {data,error}=await client.from('site_content').select('slug,title,body,is_published').in('slug',CONTENT_KEYS);
+   if(error){message('contentMessage','Content manager setup is not complete: '+error.message,true);return}
+   const rows=data||[];
+   CONTENT_KEYS.forEach(slug=>{
+     const row=rows.find(x=>x.slug===slug);
+     $('content-'+slug+'-title').value=row?.title||'';
+     $('content-'+slug+'-body').value=row?.body||'';
+     const status=$('content-'+slug+'-status');status.textContent=row?(row.is_published?'Published':'Draft'):'Not saved';status.className='pill '+(row?.is_published?'approved':'');
+   });
+ }
+ async function saveSiteContent(slug,publish){
+   if(profile?.role!=='super_admin'||!CONTENT_KEYS.includes(slug))return;
+   const title=$('content-'+slug+'-title').value.trim(),body=$('content-'+slug+'-body').value.trim();
+   if(!title||!body){message('contentMessage','Add both a heading and text before saving.',true);return}
+   const user=(await client.auth.getUser()).data.user;
+   const {error}=await client.from('site_content').upsert({slug,title,body,is_published:publish,updated_by:user.id,updated_at:new Date().toISOString()},{onConflict:'slug'});
+   if(error){message('contentMessage','Could not save '+slug+': '+error.message,true);return}
+   message('contentMessage',publish?'Published '+slug+' content on the website.':'Saved '+slug+' as a draft.');
+   const status=$('content-'+slug+'-status');status.textContent=publish?'Published':'Draft';status.className='pill '+(publish?'approved':'');
+ }
+ document.querySelectorAll('[data-save-content]').forEach(button=>button.addEventListener('click',()=>saveSiteContent(button.dataset.saveContent,button.dataset.publish==='true')));
+ $('contentRefresh').addEventListener('click',loadSiteContent);
+
  async function loadNotifications(){
    const host=$('notificationRows');const res=await client.from('notifications').select('id,title,body,event_type,created_at,read_at').order('created_at',{ascending:false}).limit(50);
    if(res.error){host.textContent='Notifications are not available: '+res.error.message;return}
@@ -198,7 +231,7 @@
  });
  $('logoutButton').addEventListener('click',async()=>{await client.auth.signOut();profile=null;showLogin()});
  $('refreshButton').addEventListener('click',()=>{loadRegistrations();loadNotifications()});
- document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['registrations','notifications','gallery','access'].forEach(x=>$(x+'Tab').classList.toggle('hidden',x!==b.dataset.tab))}));
+ document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['registrations','notifications','gallery','content','access'].forEach(x=>$(x+'Tab').classList.toggle('hidden',x!==b.dataset.tab))}));
  if(configured){
    client=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
    client.auth.onAuthStateChange((event,session)=>{
