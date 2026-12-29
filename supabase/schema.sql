@@ -255,6 +255,8 @@ create table if not exists public.club_photos (
 );
 create index if not exists club_photos_published_created_idx on public.club_photos(is_published, created_at desc);
 alter table public.club_photos enable row level security;
+grant select on public.club_photos to anon, authenticated;
+grant insert, update, delete on public.club_photos to authenticated;
 drop policy if exists "public can read published club photos" on public.club_photos;
 create policy "public can read published club photos" on public.club_photos for select to anon, authenticated
   using (is_published = true or public.is_super_admin());
