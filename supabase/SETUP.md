@@ -35,7 +35,7 @@ Publish the repository using GitHub Pages (Settings → Pages → Deploy from br
 
 ## 5. Important current limits
 - The admin portal and public registration form are wired for Supabase, but neither will work until a real Supabase project is configured, the SQL is run, and `supabase-config.js` is filled in.
-- Staff invitations and approval actions use the protected `admin-api` Edge Function; deploy it before using those dashboard actions.
+- Staff invitations and approval actions use the protected `smart-responder` Edge Function; deploy it before using those dashboard actions.
 - New-registration email and dashboard notifications use the `registration-webhook` Edge Function and a Supabase Database Webhook; follow `DEPLOYMENT.md`.
 - Manager, Finance, Media Manager and Viewer access is enforced by database role policies where policies exist. Registration approval is restricted to Super Admin.
 - Test with separate accounts before collecting real member data.
