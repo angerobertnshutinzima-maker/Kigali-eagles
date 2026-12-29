@@ -79,7 +79,7 @@
  async function review(id,status){
    if(profile.role!=='super_admin')return;
    const note=prompt('Optional review note:')||null;
-   const res=await client.functions.invoke('admin-api',{body:{action:'review_registration',registration_id:id,status,review_note:note}});
+   const res=await client.functions.invoke('smart-responder',{body:{action:'review_registration',registration_id:id,status,review_note:note}});
    if(res.error||res.data?.error){message('dashMessage',res.data?.error||res.error?.message||'Review failed',true);return}
    message('dashMessage','Registration '+status+'.');await loadRegistrations();await loadNotifications();
  }
@@ -99,7 +99,7 @@
  $('inviteForm').addEventListener('submit',async e=>{
    e.preventDefault();if(profile?.role!=='super_admin'){message('inviteMessage','Only the Super Admin can invite staff.',true);return}
    const button=$('inviteButton');button.disabled=true;button.textContent='Sending invitation…';
-   const result=await client.functions.invoke('admin-api',{body:{action:'invite_staff',full_name:$('staffName').value.trim(),email:$('staffEmail').value.trim(),role:$('staffRole').value}});
+   const result=await client.functions.invoke('smart-responder',{body:{action:'invite_staff',full_name:$('staffName').value.trim(),email:$('staffEmail').value.trim(),role:$('staffRole').value}});
    button.disabled=false;button.textContent='Send invitation';
    if(result.error||result.data?.error){message('inviteMessage',result.data?.error||result.error?.message||'Invitation failed',true);return}
    $('inviteForm').reset();message('inviteMessage','Invitation sent. The staff member must accept it from their email.');
