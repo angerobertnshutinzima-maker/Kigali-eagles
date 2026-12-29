@@ -27,7 +27,7 @@
 <div id="dashMessage" class="message hidden" role="status"></div>
 <div class="grid"><div class="stat"><span class="muted">Total registrations</span><strong id="totalCount">0</strong></div><div class="stat"><span class="muted">Pending review</span><strong id="pendingCount">0</strong></div><div class="stat"><span class="muted">Approved</span><strong id="approvedCount">0</strong></div></div>
 <div class="panel">
-<div class="tabs"><button class="tab active" data-tab="registrations">Registrations</button><button class="tab" data-tab="notifications">Notifications</button><button class="tab" data-tab="gallery" id="galleryTabButton">Photo gallery</button><button class="tab" data-tab="content" id="contentTabButton">Website content</button><button class="tab" data-tab="design" id="designTabButton">Cover & links</button><button class="tab" data-tab="access">Roles & access</button><button class="tab" data-tab="password">Change password</button></div>
+<div class="tabs"><button class="tab active" data-tab="registrations">Registrations</button><button class="tab" data-tab="notifications">Notifications</button><button class="tab" data-tab="gallery" id="galleryTabButton">Photo gallery</button><button class="tab" data-tab="content" id="contentTabButton">Website content</button><button class="tab" data-tab="design" id="designTabButton">Cover & links</button><button class="tab" data-tab="access">Roles & access</button><button class="tab" data-tab="password">Change password</button><button class="tab" data-tab="siteSettings" id="siteSettingsTabButton">All site settings</button></div>
 <section id="registrationsTab"><div class="row"><h2>Membership applications</h2><button class="btn ghost small" id="refreshButton">Refresh</button></div><div class="tablewrap"><table><thead><tr><th>Member</th><th>Contact</th><th>Experience</th><th>Submitted</th><th>Status</th><th>Decision</th></tr></thead><tbody id="registrationRows"><tr><td colspan="6">Loading…</td></tr></tbody></table></div></section>
 <section id="notificationsTab" class="hidden"><h2>Dashboard notifications</h2><div id="notificationRows" class="muted">Loading…</div></section>
 <section id="galleryTab" class="hidden">
@@ -59,6 +59,42 @@
 <button class="btn ghost" id="heroDraft">Save draft</button><button class="btn dark" id="heroPublish">Publish cover</button><span id="heroStatus" class="pill">Not saved</span>
 <h3>Custom menu links</h3><p>One per line: Name | https://website.com</p><textarea id="customMenus" rows="5"></textarea><h3>Homepage quick links</h3><textarea id="customLinks" rows="5"></textarea>
 <button class="btn ghost" id="linksDraft">Save links draft</button><button class="btn dark" id="linksPublish">Publish links</button><span id="linksStatus" class="pill">Not saved</span></section>
+<section id="siteSettingsTab" class="hidden">
+<h2>All website settings</h2><p class="muted">Edit the club location, opening hours, typography, contact details and public section text. Save draft first, then publish when ready.</p>
+<div id="siteSettingsMessage" class="message hidden" role="status"></div>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+<article class="panel" style="padding:16px"><h3>Club location & opening hours</h3>
+<div class="field"><label>Location / court address</label><input id="setting-location" maxlength="240" placeholder="Nyarutarama, Kigali, Rwanda"></div>
+<div class="field"><label>Google Maps link (optional)</label><input id="setting-mapUrl" type="url" placeholder="https://maps.google.com/..."></div>
+<div class="field"><label>Opening / training hours</label><textarea id="setting-hours" rows="4" maxlength="1000" placeholder="Monday–Friday: 4:00 PM–7:00 PM&#10;Saturday: 9:00 AM–5:00 PM"></textarea></div></article>
+<article class="panel" style="padding:16px"><h3>Fonts & appearance</h3>
+<div class="field"><label>Website font</label><select id="setting-fontFamily"><option value="system">System / clean</option><option value="Arial">Arial</option><option value="Georgia">Georgia</option><option value="Verdana">Verdana</option><option value="Trebuchet MS">Trebuchet MS</option></select></div>
+<div class="field"><label>Base font size (px)</label><input id="setting-fontSize" type="number" min="14" max="20" step="1"></div>
+<div class="field"><label>Top bar message</label><input id="setting-topbarTagline" maxlength="160"></div>
+<div class="field"><label>Footer tagline</label><input id="setting-footerTagline" maxlength="160"></div></article>
+<article class="panel" style="padding:16px"><h3>Contact details</h3>
+<div class="field"><label>Public email</label><input id="setting-publicEmail" type="email" maxlength="180"></div>
+<div class="field"><label>Public phone</label><input id="setting-publicPhone" maxlength="40"></div>
+<div class="field"><label>WhatsApp number (international format)</label><input id="setting-whatsapp" maxlength="20" placeholder="250788551263"></div>
+<div class="field"><label>Instagram URL</label><input id="setting-instagram" type="url" maxlength="300"></div></article>
+<article class="panel" style="padding:16px"><h3>Benefits section</h3>
+<div class="field"><label>Section heading</label><input id="setting-benefitsTitle" maxlength="160"></div>
+<div class="field"><label>Introduction</label><textarea id="setting-benefitsIntro" rows="2" maxlength="1000"></textarea></div>
+<div class="field"><label>Benefit 1 title</label><input id="setting-benefit1Title" maxlength="100"></div><div class="field"><label>Benefit 1 text</label><textarea id="setting-benefit1Body" rows="2" maxlength="600"></textarea></div>
+<div class="field"><label>Benefit 2 title</label><input id="setting-benefit2Title" maxlength="100"></div><div class="field"><label>Benefit 2 text</label><textarea id="setting-benefit2Body" rows="2" maxlength="600"></textarea></div>
+<div class="field"><label>Benefit 3 title</label><input id="setting-benefit3Title" maxlength="100"></div><div class="field"><label>Benefit 3 text</label><textarea id="setting-benefit3Body" rows="2" maxlength="600"></textarea></div></article>
+<article class="panel" style="padding:16px"><h3>Registration section</h3>
+<div class="field"><label>Heading</label><input id="setting-registerTitle" maxlength="160"></div><div class="field"><label>Introduction</label><textarea id="setting-registerIntro" rows="3" maxlength="1200"></textarea></div>
+<div class="field"><label>Form button text</label><input id="setting-registerButton" maxlength="80"></div></article>
+<article class="panel" style="padding:16px"><h3>Donation section</h3>
+<div class="field"><label>Heading</label><input id="setting-donateTitle" maxlength="160"></div><div class="field"><label>Introduction</label><textarea id="setting-donateIntro" rows="3" maxlength="1200"></textarea></div>
+<div class="field"><label>MTN MoMo donation number</label><input id="setting-momoNumber" maxlength="40"></div></article>
+<article class="panel" style="padding:16px"><h3>Contact section</h3>
+<div class="field"><label>Heading</label><input id="setting-contactTitle" maxlength="160"></div><div class="field"><label>Introduction</label><textarea id="setting-contactIntro" rows="3" maxlength="1200"></textarea></div></article>
+</div>
+<div class="actions"><button class="btn ghost" id="siteSettingsDraft">Save all as draft</button><button class="btn dark" id="siteSettingsPublish">Publish all settings</button></div>
+<p class="notice">These settings change public website text and display. Never enter passwords, private keys or confidential member information here.</p>
+</section>
 <section id="passwordTab" class="hidden"><h2>Change your password</h2><p class="muted">Confirm your current password, then choose a new password of at least 8 characters.</p><div id="passwordMessage" class="message hidden" role="status"></div><form id="changePasswordForm" style="max-width:520px"><div class="field"><label for="currentPassword">Current password</label><div class="password-control"><input id="currentPassword" type="password" autocomplete="current-password" required><button class="password-toggle" type="button" data-toggle-password="currentPassword" aria-controls="currentPassword" aria-pressed="false">Show</button></div></div><div class="field"><label for="dashboardNewPassword">New password</label><div class="password-control"><input id="dashboardNewPassword" type="password" minlength="8" autocomplete="new-password" required><button class="password-toggle" type="button" data-toggle-password="dashboardNewPassword" aria-controls="dashboardNewPassword" aria-pressed="false">Show</button></div></div><div class="field"><label for="confirmNewPassword">Confirm new password</label><div class="password-control"><input id="confirmNewPassword" type="password" minlength="8" autocomplete="new-password" required><button class="password-toggle" type="button" data-toggle-password="confirmNewPassword" aria-controls="confirmNewPassword" aria-pressed="false">Show</button></div></div><button class="btn dark" id="changePasswordButton" type="submit">Update password</button></form></section>
 <section id="accessTab" class="hidden"><h2>Staff roles</h2><p class="muted">Accounts and roles are controlled by the Super Admin. Role changes are protected by database policies.</p>
 <div id="inviteMessage" class="message hidden" role="status"></div>
@@ -80,6 +116,7 @@
  const configured=!!(cfg.url&&cfg.anonKey&&window.supabase);
  const $=id=>document.getElementById(id);
  let client=null, profile=null, registrations=[], dashboardLoading=false; const PHOTO_BUCKET='club-gallery'; const CONTENT_KEYS=['home','about','vision','mission'];
+ const SITE_SETTING_KEYS=['location','mapUrl','hours','fontFamily','fontSize','topbarTagline','footerTagline','publicEmail','publicPhone','whatsapp','instagram','benefitsTitle','benefitsIntro','benefit1Title','benefit1Body','benefit2Title','benefit2Body','benefit3Title','benefit3Body','registerTitle','registerIntro','registerButton','donateTitle','donateIntro','momoNumber','contactTitle','contactIntro'];
  function message(id,text,error=false){const el=$(id);el.textContent=text;el.classList.remove('hidden','error');if(error)el.classList.add('error')}
  function clearMessage(id){$(id).classList.add('hidden')}
  document.querySelectorAll('[data-toggle-password]').forEach(button=>{
@@ -131,9 +168,9 @@
       showDashboard();
       $('inviteForm').classList.toggle('hidden',profile.role!=='super_admin');
       $('galleryTabButton').classList.toggle('hidden',profile.role!=='super_admin');
-      $('contentTabButton').classList.toggle('hidden',profile.role!=='super_admin');$('designTabButton').classList.toggle('hidden',profile.role!=='super_admin');
+      $('contentTabButton').classList.toggle('hidden',profile.role!=='super_admin');$('designTabButton').classList.toggle('hidden',profile.role!=='super_admin');$('siteSettingsTabButton').classList.toggle('hidden',profile.role!=='super_admin');
       await Promise.all([loadRegistrations(),loadNotifications()]);
-      if(profile.role==='super_admin')await Promise.all([loadGallery(),loadSiteContent(),loadDesign()]);
+      if(profile.role==='super_admin')await Promise.all([loadGallery(),loadSiteContent(),loadDesign(),loadSiteSettings()]);
       document.querySelectorAll('[data-tab="registrations"]').forEach(b=>b.classList.toggle('hidden',!['super_admin','manager','finance','viewer'].includes(profile.role)));
     }catch(error){
       showLogin();
@@ -259,6 +296,26 @@
  async function saveLinks(publish){const m=parseLinks($("customMenus").value),l=parseLinks($("customLinks").value);if([...m,...l].some(x=>!x.url.startsWith("https://")&&!x.url.startsWith("#"))){message("designMessage","Use HTTPS links or #section anchors.",true);return}if(!await saveDesign("menus","Custom menu links",JSON.stringify(m),publish))return;if(await saveDesign("links","Homepage quick links",JSON.stringify(l),publish))$("linksStatus").textContent=publish?"Published":"Draft"}
  $("heroDraft").addEventListener("click",()=>saveHero(false));$("heroPublish").addEventListener("click",()=>saveHero(true));$("linksDraft").addEventListener("click",()=>saveLinks(false));$("linksPublish").addEventListener("click",()=>saveLinks(true));
 
+ const settingIds=SITE_SETTING_KEYS;
+ async function loadSiteSettings(){
+   const {data,error}=await client.from('site_content').select('body,is_published').eq('slug','site_settings').maybeSingle();
+   if(error){message('siteSettingsMessage','Settings table is not ready: '+error.message,true);return}
+   let values={};try{values=data?.body?JSON.parse(data.body):{}}catch(e){message('siteSettingsMessage','Saved settings could not be read.',true);return}
+   settingIds.forEach(key=>{const el=$('setting-'+key);if(el)el.value=values[key]??''});
+ }
+ async function saveSiteSettings(publish){
+   if(profile?.role!=='super_admin')return;
+   const values={};settingIds.forEach(key=>{const el=$('setting-'+key);if(el)values[key]=el.value.trim()});
+   if(values.fontSize&&(+values.fontSize<14||+values.fontSize>20)){message('siteSettingsMessage','Font size must be between 14 and 20 px.',true);return}
+   for(const key of ['mapUrl','instagram'])if(values[key]&&!values[key].startsWith('https://')){message('siteSettingsMessage','Map and Instagram links must start with https://',true);return}
+   const user=(await client.auth.getUser()).data.user;
+   const body=JSON.stringify(values);
+   const {error}=await client.from('site_content').upsert({slug:'site_settings',title:'Website settings',body,is_published:publish,updated_by:user.id,updated_at:new Date().toISOString()},{onConflict:'slug'});
+   if(error){message('siteSettingsMessage','Could not save settings: '+error.message,true);return}
+   message('siteSettingsMessage',publish?'Website settings published successfully.':'Website settings saved as draft.');
+ }
+ $('siteSettingsDraft').addEventListener('click',()=>saveSiteSettings(false));
+ $('siteSettingsPublish').addEventListener('click',()=>saveSiteSettings(true));
  async function loadNotifications(){
    const host=$('notificationRows');const res=await client.from('notifications').select('id,title,body,event_type,created_at,read_at').order('created_at',{ascending:false}).limit(50);
    if(res.error){host.textContent='Notifications are not available: '+res.error.message;return}
@@ -318,7 +375,7 @@
  });
  $('logoutButton').addEventListener('click',async()=>{await client.auth.signOut();profile=null;showLogin()});
  $('refreshButton').addEventListener('click',()=>{loadRegistrations();loadNotifications()});
- document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['registrations','notifications','gallery','content','design','access','password'].forEach(x=>$(x+'Tab').classList.toggle('hidden',x!==b.dataset.tab))}));
+ document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['registrations','notifications','gallery','content','design','access','password','siteSettings'].forEach(x=>$(x+'Tab').classList.toggle('hidden',x!==b.dataset.tab))}));
  if(configured){
    client=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
    client.auth.onAuthStateChange((event,session)=>{
