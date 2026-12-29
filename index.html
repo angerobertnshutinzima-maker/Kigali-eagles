@@ -197,8 +197,9 @@ if(supabaseClient){
    const card=document.createElement('article');card.className='gallery-card';
    const img=document.createElement('img');img.src=photo.url;img.alt=photo.title;img.loading='lazy';
    const caption=document.createElement('p');caption.textContent=photo.caption||photo.title;
-   const actions=document.createElement('div');actions.style.cssText='padding:0 13px 13px';
-   const download=document.createElement('button');download.type='button';download.className='gallery-download';download.innerHTML='<span aria-hidden="true" style="font-size:17px;line-height:1">↓</span><span>Download</span>';download.setAttribute('aria-label','Download photo');download.style.cssText='display:inline-flex;align-items:center;justify-content:center;gap:9px;min-width:142px;padding:11px 18px;border:1px solid #c6f0dd;border-radius:999px;background:linear-gradient(135deg,#e8fff4,#c8f5df);color:#075c3b;font-weight:850;font-size:13px;letter-spacing:.01em;cursor:pointer;box-shadow:0 5px 14px rgba(7,92,59,.13);transition:transform .18s ease,box-shadow .18s ease';download.onmouseenter=()=>{download.style.transform='translateY(-2px)';download.style.boxShadow='0 8px 18px rgba(7,92,59,.2)'};download.onmouseleave=()=>{download.style.transform='';download.style.boxShadow='0 5px 14px rgba(7,92,59,.13)'};
+   const imageWrap=document.createElement('div');imageWrap.style.cssText='position:relative;width:100%;height:230px;overflow:hidden';
+   img.style.cssText='width:100%;height:100%;object-fit:cover;display:block';
+   const download=document.createElement('button');download.type='button';download.className='gallery-download';download.innerHTML='<span aria-hidden="true" style="font-size:19px;line-height:1">↓</span>';download.setAttribute('aria-label','Download photo');download.title='Download photo';download.style.cssText='position:absolute;top:9px;left:9px;width:34px;height:34px;display:grid;place-items:center;padding:0;border:1px solid #ffffffa8;border-radius:50%;background:rgba(6,19,38,.78);backdrop-filter:blur(5px);color:#fff;font-weight:800;cursor:pointer;box-shadow:0 3px 10px #0005;transition:transform .18s ease,background .18s ease';download.onmouseenter=()=>{download.style.transform='scale(1.08)';download.style.background='rgba(7,92,59,.94)'};download.onmouseleave=()=>{download.style.transform='';download.style.background='rgba(6,19,38,.78)'};
    download.addEventListener('click',async()=>{
     const original=download.textContent;download.disabled=true;download.textContent='Preparing download…';
     try{
@@ -211,7 +212,7 @@ if(supabaseClient){
     }catch(err){alert('Could not download this photo. Please try again.');}
     finally{download.disabled=false;download.textContent=original}
    });
-   actions.append(download);card.append(img,caption,actions);host.appendChild(card);
+   imageWrap.append(img,download);card.append(imageWrap,caption);host.appendChild(card);
   });
  });
 }
