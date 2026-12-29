@@ -35,7 +35,7 @@ The function creates in-dashboard notifications for active Super Admins and emai
 Edit the root `supabase-config.js` with the project URL and anon/public key. Those two values are intended to be public. Never paste a service-role key there.
 
 ## First Super Admin
-Create the first user through **Authentication → Users → Add user / Invite user**. Copy the Auth user UUID and run the bootstrap SQL in `SETUP.md`. The configured first Super Admin email is `angerobertnshutinzima@gmail.com`.
+Create the first user through **Authentication → Users → Add user / Invite user**. Copy the Auth user UUID and run the bootstrap SQL in `SETUP.md`. The configured first Super Admin email is `Kigali.eagles.pickleball.club@gmail.com`.
 
 ## Staff access
 After the first Super Admin can sign in, use **Admin → Roles & access → Invite a staff member**. Choose Manager, Finance, Media Manager or Viewer. Staff receive an invitation email from Supabase Auth.
