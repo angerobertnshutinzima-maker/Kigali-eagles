@@ -16,6 +16,8 @@
 <div id="loginMessage" class="message hidden" role="status"></div>
 <form id="loginForm"><div class="field"><label>Email address</label><input id="email" type="email" autocomplete="username" required ></div><div class="field"><label for="password">Password</label><div class="password-control"><input id="password" type="password" autocomplete="current-password" required><button class="password-toggle" type="button" data-toggle-password="password" aria-controls="password" aria-pressed="false">Show</button></div></div><button class="btn dark" id="loginButton" type="submit" style="width:100%">Sign in securely</button></form>
 <button class="btn ghost" id="resetButton" type="button" style="width:100%;margin-top:10px">Forgot password?</button>
+<button class="btn dark" id="magicLinkButton" type="button" style="width:100%;margin-top:10px">Email me a secure sign-in link</button>
+<p class="notice">A one-time login link will be sent to the Kigali Eagles club email. Only an existing account can use it.</p>
 <form id="newPasswordForm" class="hidden" style="margin-top:18px">
 <div class="field"><label for="newPassword">New password (at least 8 characters)</label><div class="password-control"><input id="newPassword" type="password" minlength="8" autocomplete="new-password" required><button class="password-toggle" type="button" data-toggle-password="newPassword" aria-controls="newPassword" aria-pressed="false">Show</button></div></div>
 <button class="btn dark" type="submit" style="width:100%">Save new password</button>
@@ -281,6 +283,21 @@
    $('newPasswordForm').classList.add('hidden');$('loginForm').classList.remove('hidden');$('resetButton').classList.remove('hidden');$('loginForm').reset();
    message('loginMessage','Password updated successfully. Sign in with your new password.');
    await client.auth.signOut();
+ });
+ $('magicLinkButton').addEventListener('click',async()=>{
+   clearMessage('loginMessage');
+   if(!configured){message('loginMessage','Supabase is not configured yet.',true);return}
+   const button=$('magicLinkButton');button.disabled=true;button.textContent='Sending secure link…';
+   const {error}=await client.auth.signInWithOtp({
+     email:'Kigali.eagles.pickleball.club@gmail.com',
+     options:{
+       emailRedirectTo:window.location.origin+window.location.pathname,
+       shouldCreateUser:false
+     }
+   });
+   button.disabled=false;button.textContent='Email me a secure sign-in link';
+   if(error){message('loginMessage','Could not send sign-in link: '+error.message,true);return}
+   message('loginMessage','A sign-in link has been requested for the Kigali Eagles club email. Check its inbox and spam folder.');
  });
  $('resetButton').addEventListener('click',async()=>{
    clearMessage('loginMessage');
