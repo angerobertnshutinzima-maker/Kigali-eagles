@@ -9,7 +9,7 @@ create table if not exists public.court_bookings (
   phone text not null check (char_length(phone) between 5 and 40),
   starts_at timestamptz not null,
   ends_at timestamptz not null,
-  duration_hours integer not null check (duration_hours between 1 and 4),
+  duration_hours integer not null check (duration_hours between 1 and 8),
   amount_rwf integer not null check (amount_rwf = duration_hours * 5000),
   payment_method text not null default 'MTN_MOMO' check (payment_method = 'MTN_MOMO'),
   payment_reference text not null check (char_length(payment_reference) between 4 and 80),
