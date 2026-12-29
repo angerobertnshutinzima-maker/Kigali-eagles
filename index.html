@@ -211,7 +211,9 @@ if(supabaseClient){
     const original=download.textContent;download.disabled=true;
     try{
      const ext=(photo.url.split('?')[0].match(/\.(png|webp|gif|jpeg|jpg)$/i)||[])[1]||'jpg';
-     const filename=(photo.title||'kigali-eagles-photo').replace(/[^a-z0-9._-]+/gi,'-')+'.'+ext;
+     const safeTitle=(photo.title||'kigali-eagles-photo').replace(/[^a-z0-9._-]+/gi,'-');
+      const uniquePhotoId=String(photo.id||'photo').replace(/[^a-z0-9_-]/gi,'').slice(0,12);
+      const filename=safeTitle+'-'+uniquePhotoId+'.'+ext;
      const separator=photo.url.includes('?')?'&':'?';
      const downloadUrl=photo.url+separator+'download='+encodeURIComponent(filename);
      try{localStorage.setItem(downloadedKey,'yes')}catch(e){}
