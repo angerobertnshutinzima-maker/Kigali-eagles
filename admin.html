@@ -195,6 +195,19 @@
  document.querySelectorAll('[data-save-content]').forEach(button=>button.addEventListener('click',()=>saveSiteContent(button.dataset.saveContent,button.dataset.publish==='true')));
  $('contentRefresh').addEventListener('click',loadSiteContent);
 
+ 
+ const parseLinks=v=>v.split(String.fromCharCode(10)).map(line=>{const p=line.split("|");return {label:(p.shift()||"").trim(),url:p.join("|").trim()}}).filter(x=>x.label&&x.url);
+ async function loadDesign(){
+  const {data,error}=await client.from("site_content").select("slug,title,body,is_published").in("slug",["hero","menus","links"]);if(error){message("designMessage",error.message,true);return}
+  const rows=data||[],h=rows.find(x=>x.slug==="hero"),m=rows.find(x=>x.slug==="menus"),l=rows.find(x=>x.slug==="links");let c={};try{c=h?JSON.parse(h.body):{}}catch(e){}
+  $("heroTitle").value=h?.title||"";$("heroBody").value=c.body||"";$("heroMediaUrl").value=c.mediaUrl||"";$("heroMediaType").value=c.mediaType||"image";$("heroAnimation").value=c.animation||"slow-zoom";$("heroCtaLabel").value=c.ctaLabel||"";$("heroCtaUrl").value=c.ctaUrl||"";$("heroSecondLabel").value=c.secondLabel||"";$("heroSecondUrl").value=c.secondUrl||"";
+  $("heroStatus").textContent=h?(h.is_published?"Published":"Draft"):"Not saved";const fmt=xs=>(xs||[]).map(x=>x.label+" | "+x.url).join(String.fromCharCode(10));try{$("customMenus").value=m?fmt(JSON.parse(m.body)):"";$("customLinks").value=l?fmt(JSON.parse(l.body)):""}catch(e){}$("linksStatus").textContent=m||l?((m?.is_published&&l?.is_published)?"Published":"Draft"):"Not saved";
+ }
+ async function saveDesign(slug,title,body,publish){const user=(await client.auth.getUser()).data.user;const {error}=await client.from("site_content").upsert({slug,title,body,is_published:publish,updated_by:user.id,updated_at:new Date().toISOString()},{onConflict:"slug"});if(error){message("designMessage",error.message,true);return false}message("designMessage",publish?"Published successfully.":"Saved as draft.");return true}
+ async function saveHero(publish){const title=$("heroTitle").value.trim();if(!title){message("designMessage","Enter a headline.",true);return}const c={body:$("heroBody").value,mediaUrl:$("heroMediaUrl").value.trim(),mediaType:$("heroMediaType").value,animation:$("heroAnimation").value,ctaLabel:$("heroCtaLabel").value,ctaUrl:$("heroCtaUrl").value,secondLabel:$("heroSecondLabel").value,secondUrl:$("heroSecondUrl").value};if(c.mediaUrl&&!c.mediaUrl.startsWith("https://")){message("designMessage","Use a public HTTPS URL.",true);return}if(await saveDesign("hero",title,JSON.stringify(c),publish))$("heroStatus").textContent=publish?"Published":"Draft"}
+ async function saveLinks(publish){const m=parseLinks($("customMenus").value),l=parseLinks($("customLinks").value);if([...m,...l].some(x=>!x.url.startsWith("https://")&&!x.url.startsWith("#"))){message("designMessage","Use HTTPS links or #section anchors.",true);return}if(!await saveDesign("menus","Custom menu links",JSON.stringify(m),publish))return;if(await saveDesign("links","Homepage quick links",JSON.stringify(l),publish))$("linksStatus").textContent=publish?"Published":"Draft"}
+ $("heroDraft").addEventListener("click",()=>saveHero(false));$("heroPublish").addEventListener("click",()=>saveHero(true));$("linksDraft").addEventListener("click",()=>saveLinks(false));$("linksPublish").addEventListener("click",()=>saveLinks(true));
+
  async function loadNotifications(){
    const host=$('notificationRows');const res=await client.from('notifications').select('id,title,body,event_type,created_at,read_at').order('created_at',{ascending:false}).limit(50);
    if(res.error){host.textContent='Notifications are not available: '+res.error.message;return}
