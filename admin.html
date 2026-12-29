@@ -31,7 +31,7 @@
 <div class="panel">
 <div class="tabs"><button class="tab active" data-tab="registrations">Registrations</button><button class="tab" data-tab="bookings" id="bookingTabButton">Court bookings</button><button class="tab" data-tab="notifications">Notifications</button><button class="tab" data-tab="gallery" id="galleryTabButton">Photo gallery</button><button class="tab" data-tab="content" id="contentTabButton">Website content</button><button class="tab" data-tab="design" id="designTabButton">Cover & links</button><button class="tab" data-tab="access">Roles & access</button><button class="tab" data-tab="password">Change password</button><button class="tab" data-tab="siteSettings" id="siteSettingsTabButton">All site settings</button></div>
 <section id="registrationsTab"><div class="row"><h2>Membership applications</h2><button class="btn ghost small" id="refreshButton">Refresh</button></div><div class="tablewrap"><table><thead><tr><th>Member</th><th>Contact</th><th>Experience</th><th>Submitted</th><th>Status</th><th>Decision</th></tr></thead><tbody id="registrationRows"><tr><td colspan="6">Loading…</td></tr></tbody></table></div></section>
-<section id="bookingsTab" class="hidden"><div class="row"><div><h2>Court bookings</h2><p class="muted">Verify the MTN MoMo transaction before confirming the requested court time.</p></div><button class="btn ghost small" id="bookingRefreshButton">Refresh bookings</button></div><div id="bookingAdminMessage" class="message hidden" role="status"></div><div class="tablewrap"><table><thead><tr><th>Customer</th><th>Date & time (Kigali)</th><th>Duration</th><th>Amount</th><th>MTN transaction ID</th><th>Status</th><th>Decision</th></tr></thead><tbody id="bookingRows"><tr><td colspan="7">Loading…</td></tr></tbody></table></div></section>
+<section id="bookingsTab" class="hidden"><div class="row"><div><h2>Court bookings</h2><p class="muted">Verify the MTN MoMo transaction before confirming the requested court time.</p></div><button class="btn ghost small" id="bookingRefreshButton">Refresh bookings</button></div><div id="bookingAdminMessage" class="message hidden" role="status"></div><div class="tablewrap"><table><thead><tr><th>Customer / member</th><th>Date & time (Kigali)</th><th>Duration</th><th>Amount</th><th>MTN transaction ID</th><th>Status</th><th>Decision</th></tr></thead><tbody id="bookingRows"><tr><td colspan="7">Loading…</td></tr></tbody></table></div></section>
 <section id="notificationsTab" class="hidden"><h2>Dashboard notifications</h2><div id="notificationRows" class="muted">Loading…</div></section>
 <section id="galleryTab" class="hidden">
 <div class="row"><div><h2>Team photo gallery</h2><p class="muted">Upload photos as drafts, then publish them to the public website.</p></div><button class="btn ghost small" id="galleryRefresh">Refresh</button></div>
@@ -351,15 +351,15 @@
    const body=$('bookingRows');
    if(profile?.role!=='super_admin'){body.innerHTML='<tr><td colspan="7">Super Admin access required.</td></tr>';return}
    body.innerHTML='<tr><td colspan="7">Loading…</td></tr>';
-   const res=await client.from('court_bookings').select('id,full_name,email,phone,starts_at,ends_at,duration_hours,amount_rwf,payment_reference,status,created_at').order('starts_at',{ascending:false}).limit(250);
-   if(res.error){body.innerHTML='<tr><td colspan="7">Could not load bookings. Run supabase/court-bookings-setup.sql in Supabase SQL Editor first.</td></tr>';message('bookingAdminMessage','Bookings table is not ready: '+res.error.message,true);return}
+   const res=await client.from('court_bookings').select('id,full_name,email,phone,starts_at,ends_at,duration_hours,amount_rwf,payment_reference,booking_type,registration_id,status,created_at').order('starts_at',{ascending:false}).limit(250);
+   if(res.error){body.innerHTML='<tr><td colspan="7">Could not load bookings. Run supabase/court-bookings-setup.sql and supabase/member-free-bookings-setup.sql in Supabase SQL Editor first.</td></tr>';message('bookingAdminMessage','Bookings table is not ready: '+res.error.message,true);return}
    body.innerHTML='';
    if(!res.data?.length){body.innerHTML='<tr><td colspan="7" class="empty">No court bookings yet.</td></tr>';return}
    res.data.forEach(r=>{
      const tr=document.createElement('tr');
      const customer=document.createElement('td');customer.textContent=r.full_name+'\n'+r.phone+'\n'+r.email;customer.style.whiteSpace='pre-line';tr.appendChild(customer);
      const date=document.createElement('td');date.textContent=new Date(r.starts_at).toLocaleString('en-GB',{timeZone:'Africa/Kigali'})+' – '+new Date(r.ends_at).toLocaleTimeString('en-GB',{timeZone:'Africa/Kigali',hour:'2-digit',minute:'2-digit'});date.style.whiteSpace='pre-line';tr.appendChild(date);
-     [r.duration_hours+' hour(s)',Number(r.amount_rwf).toLocaleString('en-US')+' RWF',r.payment_reference].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});
+     [r.duration_hours+' hour(s)',Number(r.amount_rwf).toLocaleString('en-US')+' RWF',r.booking_type==='member'?'FREE MEMBER BOOKING':(r.payment_reference||'—')].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});
      const status=document.createElement('td'),pill=document.createElement('span');pill.className='pill '+(r.status==='confirmed'?'approved':r.status==='rejected'||r.status==='cancelled'?'rejected':'');pill.textContent=r.status;status.appendChild(pill);tr.appendChild(status);
      const action=document.createElement('td');
      if(r.status==='pending'){
