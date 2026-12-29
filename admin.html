@@ -88,7 +88,7 @@
    const p=await client.from('profiles').select('full_name,role,active').eq('id',(await client.auth.getUser()).data.user.id).single();
    if(p.error||!p.data||!p.data.active){await client.auth.signOut();showLogin();message('loginMessage','Your account has no active club profile. Ask the Super Admin.',true);return}
    profile=p.data;$('userLine').textContent=(profile.full_name||'Club staff')+' • '+profile.role.replaceAll('_',' ');
-   showDashboard();$('inviteForm').classList.toggle('hidden',profile.role!=='super_admin');$('galleryTabButton').classList.toggle('hidden',profile.role!=='super_admin');$('contentTabButton').classList.toggle('hidden',profile.role!=='super_admin');await Promise.all([loadRegistrations(),loadNotifications()]);if(profile.role==='super_admin'){await Promise.all([loadGallery(),loadSiteContent(),loadDesign()]);}
+   showDashboard();$('inviteForm').classList.toggle('hidden',profile.role!=='super_admin');$('galleryTabButton').classList.toggle('hidden',profile.role!=='super_admin');$('contentTabButton').classList.toggle('hidden',profile.role!=='super_admin');$('designTabButton').classList.toggle('hidden',profile.role!=='super_admin');await Promise.all([loadRegistrations(),loadNotifications()]);if(profile.role==='super_admin'){await Promise.all([loadGallery(),loadSiteContent(),loadDesign()]);}
    document.querySelectorAll('[data-tab="registrations"]').forEach(b=>b.classList.toggle('hidden',!['super_admin','manager','finance','viewer'].includes(profile.role)));
  }
  async function loadRegistrations(){
