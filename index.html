@@ -198,15 +198,16 @@ if(supabaseClient){
    const img=document.createElement('img');img.src=photo.url;img.alt=photo.title;img.loading='lazy';
    const caption=document.createElement('p');caption.textContent=photo.caption||photo.title;
    const actions=document.createElement('div');actions.style.cssText='padding:0 13px 13px';
-   const download=document.createElement('button');download.type='button';download.className='gallery-download';download.textContent='⬇ Download photo';download.style.cssText='display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border:0;border-radius:7px;background:#d7ad54;color:#081b35;font-weight:800;font-size:12px;cursor:pointer';
+   const download=document.createElement('button');download.type='button';download.className='gallery-download';download.innerHTML='<span aria-hidden="true" style="font-size:17px;line-height:1">↓</span><span>Download</span>';download.setAttribute('aria-label','Download photo');download.style.cssText='display:inline-flex;align-items:center;justify-content:center;gap:9px;min-width:142px;padding:11px 18px;border:1px solid #c6f0dd;border-radius:999px;background:linear-gradient(135deg,#e8fff4,#c8f5df);color:#075c3b;font-weight:850;font-size:13px;letter-spacing:.01em;cursor:pointer;box-shadow:0 5px 14px rgba(7,92,59,.13);transition:transform .18s ease,box-shadow .18s ease';download.onmouseenter=()=>{download.style.transform='translateY(-2px)';download.style.boxShadow='0 8px 18px rgba(7,92,59,.2)'};download.onmouseleave=()=>{download.style.transform='';download.style.boxShadow='0 5px 14px rgba(7,92,59,.13)'};
    download.addEventListener('click',async()=>{
     const original=download.textContent;download.disabled=true;download.textContent='Preparing download…';
     try{
      const result=await supabaseClient.storage.from('club-gallery').download(photo.storage_path);
      if(result.error)throw result.error;
      const blobUrl=URL.createObjectURL(result.data);
-     const link=document.createElement('a');link.href=blobUrl;link.download=(photo.title||'kigali-eagles-photo').replace(/[^a-z0-9._-]+/gi,'-')+'.'+(result.data.type==='image/png'?'png':result.data.type==='image/webp'?'webp':'jpg');
+     const link=document.createElement('a');link.href=blobUrl;link.download=(photo.title||'kigali-eagles-photo').replace(/[^a-z0-9._-]+/gi,'-')+'.'+(result.data.type==='image/png'?'png':result.data.type==='image/webp'?'webp':result.data.type==='image/gif'?'gif':'jpg');
      document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(blobUrl),60000);
+     let toast=document.getElementById('galleryDownloadToast');if(!toast){toast=document.createElement('div');toast.id='galleryDownloadToast';toast.setAttribute('role','status');toast.style.cssText='position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:9999;padding:12px 19px;border-radius:999px;background:#103d2c;color:#fff;font-size:13px;font-weight:800;box-shadow:0 8px 28px #0004;opacity:0;transition:opacity .2s ease;pointer-events:none;white-space:nowrap';document.body.append(toast)}toast.textContent='✓ Saved to file';toast.style.opacity='1';clearTimeout(window.galleryDownloadToastTimer);window.galleryDownloadToastTimer=setTimeout(()=>{toast.style.opacity='0'},2600);
     }catch(err){alert('Could not download this photo. Please try again.');}
     finally{download.disabled=false;download.textContent=original}
    });
