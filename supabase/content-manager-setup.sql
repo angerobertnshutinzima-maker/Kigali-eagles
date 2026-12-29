@@ -8,6 +8,8 @@ create table if not exists public.site_content (
   updated_by uuid not null references public.profiles(id),
   updated_at timestamptz not null default now()
 );
+alter table public.site_content drop constraint if exists site_content_slug_check;
+alter table public.site_content add constraint site_content_slug_check check (slug in ('home','about','vision','mission','hero','menus','links'));
 alter table public.site_content enable row level security;
 grant select on public.site_content to anon, authenticated;
 grant insert, update on public.site_content to authenticated;
