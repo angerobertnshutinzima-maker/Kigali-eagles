@@ -159,6 +159,7 @@ before update on public.registrations
 for each row execute function public.guard_registration_review();
 
 alter table public.profiles enable row level security;
+grant select on public.profiles to authenticated;
 alter table public.registrations enable row level security;
 alter table public.notifications enable row level security;
 alter table public.audit_logs enable row level security;
