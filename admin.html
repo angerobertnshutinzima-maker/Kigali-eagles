@@ -27,9 +27,22 @@
 <div id="dashMessage" class="message hidden" role="status"></div>
 <div class="grid"><div class="stat"><span class="muted">Total registrations</span><strong id="totalCount">0</strong></div><div class="stat"><span class="muted">Pending review</span><strong id="pendingCount">0</strong></div><div class="stat"><span class="muted">Approved</span><strong id="approvedCount">0</strong></div></div>
 <div class="panel">
-<div class="tabs"><button class="tab active" data-tab="registrations">Registrations</button><button class="tab" data-tab="notifications">Notifications</button><button class="tab" data-tab="access">Roles & access</button></div>
+<div class="tabs"><button class="tab active" data-tab="registrations">Registrations</button><button class="tab" data-tab="notifications">Notifications</button><button class="tab" data-tab="gallery" id="galleryTabButton">Photo gallery</button><button class="tab" data-tab="access">Roles & access</button></div>
 <section id="registrationsTab"><div class="row"><h2>Membership applications</h2><button class="btn ghost small" id="refreshButton">Refresh</button></div><div class="tablewrap"><table><thead><tr><th>Member</th><th>Contact</th><th>Experience</th><th>Submitted</th><th>Status</th><th>Decision</th></tr></thead><tbody id="registrationRows"><tr><td colspan="6">Loading…</td></tr></tbody></table></div></section>
 <section id="notificationsTab" class="hidden"><h2>Dashboard notifications</h2><div id="notificationRows" class="muted">Loading…</div></section>
+<section id="galleryTab" class="hidden">
+<div class="row"><div><h2>Team photo gallery</h2><p class="muted">Upload photos as drafts, then publish them to the public website.</p></div><button class="btn ghost small" id="galleryRefresh">Refresh</button></div>
+<div id="galleryMessage" class="message hidden" role="status"></div>
+<form id="photoUploadForm" style="max-width:620px;border:1px solid var(--line);border-radius:9px;padding:16px;margin:18px 0">
+<h3>Upload a team photo</h3>
+<div class="field"><label>Photo title *</label><input id="photoTitle" required maxlength="120" placeholder="Kigali Eagles training day"></div>
+<div class="field"><label>Caption (optional)</label><input id="photoCaption" maxlength="240" placeholder="A great day on court"></div>
+<div class="field"><label>Choose photo *</label><input id="photoFile" type="file" accept="image/jpeg,image/png,image/webp" required></div>
+<p class="notice">JPG, PNG or WebP only. Maximum file size: 8 MB. New uploads remain Draft until you publish them.</p>
+<button class="btn dark" id="photoUploadButton" type="submit">Upload as draft</button>
+</form>
+<h3>Uploaded photos</h3><div id="adminPhotoList" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))"><p class="muted">Loading photos…</p></div>
+</section>
 <section id="accessTab" class="hidden"><h2>Staff roles</h2><p class="muted">Accounts and roles are controlled by the Super Admin. Role changes are protected by database policies.</p>
 <div id="inviteMessage" class="message hidden" role="status"></div>
 <form id="inviteForm" style="max-width:520px;border:1px solid var(--line);border-radius:9px;padding:16px;margin:18px 0">
@@ -49,7 +62,7 @@
  const cfg=window.KIGALI_EAGLES_SUPABASE||{};
  const configured=!!(cfg.url&&cfg.anonKey&&window.supabase);
  const $=id=>document.getElementById(id);
- let client=null, profile=null, registrations=[];
+ let client=null, profile=null, registrations=[]; const PHOTO_BUCKET='club-gallery';
  function message(id,text,error=false){const el=$(id);el.textContent=text;el.classList.remove('hidden','error');if(error)el.classList.add('error')}
  function clearMessage(id){$(id).classList.add('hidden')}
  function showLogin(){ $('loginPanel').classList.remove('hidden');$('dashboard').classList.add('hidden') }
@@ -59,7 +72,7 @@
    const p=await client.from('profiles').select('full_name,role,active').eq('id',(await client.auth.getUser()).data.user.id).single();
    if(p.error||!p.data||!p.data.active){await client.auth.signOut();showLogin();message('loginMessage','Your account has no active club profile. Ask the Super Admin.',true);return}
    profile=p.data;$('userLine').textContent=(profile.full_name||'Club staff')+' • '+profile.role.replaceAll('_',' ');
-   showDashboard();$('inviteForm').classList.toggle('hidden',profile.role!=='super_admin');await Promise.all([loadRegistrations(),loadNotifications()]);
+   showDashboard();$('inviteForm').classList.toggle('hidden',profile.role!=='super_admin');$('galleryTabButton').classList.toggle('hidden',profile.role!=='super_admin');await Promise.all([loadRegistrations(),loadNotifications()]);if(profile.role==='super_admin')await loadGallery();
    document.querySelectorAll('[data-tab="registrations"]').forEach(b=>b.classList.toggle('hidden',!['super_admin','manager','finance','viewer'].includes(profile.role)));
  }
  async function loadRegistrations(){
@@ -88,6 +101,59 @@
    if(res.error||res.data?.error){message('dashMessage',res.data?.error||res.error?.message||'Review failed',true);return}
    message('dashMessage','Registration '+status+'.');await loadRegistrations();await loadNotifications();
  }
+
+ async function loadGallery(){
+   const host=$('adminPhotoList');host.textContent='Loading photos…';
+   const {data,error}=await client.from('club_photos').select('id,title,caption,storage_path,is_published,created_at').order('created_at',{ascending:false});
+   if(error){host.textContent='Gallery setup is not complete: '+error.message;return}
+   host.innerHTML='';
+   if(!data||!data.length){host.textContent='No team photos uploaded yet.';return}
+   for(const photo of data){
+     const asset=client.storage.from(PHOTO_BUCKET).getPublicUrl(photo.storage_path).data;
+     const card=document.createElement('article');card.className='panel';card.style.padding='12px';
+     const img=document.createElement('img');img.src=asset.publicUrl;img.alt=photo.title;img.style.cssText='width:100%;height:155px;object-fit:cover;border-radius:8px';
+     const title=document.createElement('b');title.textContent=photo.title;title.style.display='block';title.style.marginTop='9px';
+     const caption=document.createElement('p');caption.className='muted';caption.textContent=photo.caption||'No caption';
+     const state=document.createElement('span');state.className='pill '+(photo.is_published?'approved':'');state.textContent=photo.is_published?'Published':'Draft';
+     const actions=document.createElement('div');actions.className='actions';actions.style.marginTop='10px';
+     const toggle=document.createElement('button');toggle.className='btn small '+(photo.is_published?'ghost':'dark');toggle.textContent=photo.is_published?'Unpublish':'Publish';toggle.addEventListener('click',()=>setPhotoPublished(photo.id,!photo.is_published));
+     const del=document.createElement('button');del.className='btn ghost small';del.textContent='Delete';del.addEventListener('click',()=>deletePhoto(photo));
+     actions.append(toggle,del);card.append(img,title,caption,state,actions);host.appendChild(card);
+   }
+ }
+ async function setPhotoPublished(id,published){
+   if(profile?.role!=='super_admin')return;
+   const {error}=await client.from('club_photos').update({is_published:published}).eq('id',id);
+   if(error){message('galleryMessage',error.message,true);return}
+   message('galleryMessage',published?'Photo published on the website.':'Photo moved back to Draft.');await loadGallery();
+ }
+ async function deletePhoto(photo){
+   if(profile?.role!=='super_admin'||!confirm('Permanently delete this photo?'))return;
+   const storage=await client.storage.from(PHOTO_BUCKET).remove([photo.storage_path]);
+   if(storage.error){message('galleryMessage','Could not delete image file: '+storage.error.message,true);return}
+   const {error}=await client.from('club_photos').delete().eq('id',photo.id);
+   if(error){message('galleryMessage','Image file removed but photo record could not be deleted: '+error.message,true);return}
+   message('galleryMessage','Photo deleted.');await loadGallery();
+ }
+ $('photoUploadForm').addEventListener('submit',async e=>{
+   e.preventDefault();clearMessage('galleryMessage');
+   if(profile?.role!=='super_admin'){message('galleryMessage','Only the Super Admin can upload photos.',true);return}
+   const file=$('photoFile').files[0],title=$('photoTitle').value.trim(),caption=$('photoCaption').value.trim();
+   if(!file){message('galleryMessage','Choose a photo first.',true);return}
+   if(!['image/jpeg','image/png','image/webp'].includes(file.type)){message('galleryMessage','Choose a JPG, PNG or WebP image.',true);return}
+   if(file.size>8*1024*1024){message('galleryMessage','The photo must be 8 MB or smaller.',true);return}
+   const button=$('photoUploadButton');button.disabled=true;button.textContent='Uploading…';
+   const user=(await client.auth.getUser()).data.user;
+   const ext=file.type==='image/jpeg'?'jpg':file.type==='image/png'?'png':'webp';
+   const path=user.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,9)+'.'+ext;
+   const uploaded=await client.storage.from(PHOTO_BUCKET).upload(path,file,{contentType:file.type,upsert:false});
+   if(uploaded.error){button.disabled=false;button.textContent='Upload as draft';message('galleryMessage','Upload failed: '+uploaded.error.message,true);return}
+   const saved=await client.from('club_photos').insert({title,caption:caption||null,storage_path:path,uploaded_by:user.id,is_published:false}).select('id').single();
+   if(saved.error){await client.storage.from(PHOTO_BUCKET).remove([path]);button.disabled=false;button.textContent='Upload as draft';message('galleryMessage','Photo details could not be saved: '+saved.error.message,true);return}
+   e.target.reset();button.disabled=false;button.textContent='Upload as draft';message('galleryMessage','Photo uploaded as Draft. Publish it when ready.');await loadGallery();
+ });
+ $('galleryRefresh').addEventListener('click',loadGallery);
+
  async function loadNotifications(){
    const host=$('notificationRows');const res=await client.from('notifications').select('id,title,body,event_type,created_at,read_at').order('created_at',{ascending:false}).limit(50);
    if(res.error){host.textContent='Notifications are not available: '+res.error.message;return}
@@ -132,7 +198,7 @@
  });
  $('logoutButton').addEventListener('click',async()=>{await client.auth.signOut();profile=null;showLogin()});
  $('refreshButton').addEventListener('click',()=>{loadRegistrations();loadNotifications()});
- document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['registrations','notifications','access'].forEach(x=>$(x+'Tab').classList.toggle('hidden',x!==b.dataset.tab))}));
+ document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['registrations','notifications','gallery','access'].forEach(x=>$(x+'Tab').classList.toggle('hidden',x!==b.dataset.tab))}));
  if(configured){
    client=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
    client.auth.onAuthStateChange((event,session)=>{
