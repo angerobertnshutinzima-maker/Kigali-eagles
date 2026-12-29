@@ -197,7 +197,20 @@ if(supabaseClient){
    const card=document.createElement('article');card.className='gallery-card';
    const img=document.createElement('img');img.src=photo.url;img.alt=photo.title;img.loading='lazy';
    const caption=document.createElement('p');caption.textContent=photo.caption||photo.title;
-   card.append(img,caption);host.appendChild(card);
+   const actions=document.createElement('div');actions.style.cssText='padding:0 13px 13px';
+   const download=document.createElement('button');download.type='button';download.className='gallery-download';download.textContent='⬇ Download photo';download.style.cssText='display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border:0;border-radius:7px;background:#d7ad54;color:#081b35;font-weight:800;font-size:12px;cursor:pointer';
+   download.addEventListener('click',async()=>{
+    const original=download.textContent;download.disabled=true;download.textContent='Preparing download…';
+    try{
+     const result=await supabaseClient.storage.from('club-gallery').download(photo.storage_path);
+     if(result.error)throw result.error;
+     const blobUrl=URL.createObjectURL(result.data);
+     const link=document.createElement('a');link.href=blobUrl;link.download=(photo.title||'kigali-eagles-photo').replace(/[^a-z0-9._-]+/gi,'-')+'.'+(result.data.type==='image/png'?'png':result.data.type==='image/webp'?'webp':'jpg');
+     document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(blobUrl),60000);
+    }catch(err){alert('Could not download this photo. Please try again.');}
+    finally{download.disabled=false;download.textContent=original}
+   });
+   actions.append(download);card.append(img,caption,actions);host.appendChild(card);
   });
  });
 }
