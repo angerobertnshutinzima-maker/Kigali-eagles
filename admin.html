@@ -357,20 +357,20 @@
    if(!res.data?.length){body.innerHTML='<tr><td colspan="7" class="empty">No court bookings yet.</td></tr>';return}
    res.data.forEach(r=>{
      const tr=document.createElement('tr');
-     const customer=document.createElement('td');customer.textContent=r.full_name+'\n'+r.phone+'\n'+r.email;customer.style.whiteSpace='pre-line';tr.appendChild(customer);
+     const customer=document.createElement('td');customer.textContent=(r.booking_type==='member'?'APPROVED MEMBER • FREE':'CUSTOMER • PAID')+'\n'+r.full_name+'\n'+r.phone+'\n'+r.email;customer.style.whiteSpace='pre-line';tr.appendChild(customer);
      const date=document.createElement('td');date.textContent=new Date(r.starts_at).toLocaleString('en-GB',{timeZone:'Africa/Kigali'})+' – '+new Date(r.ends_at).toLocaleTimeString('en-GB',{timeZone:'Africa/Kigali',hour:'2-digit',minute:'2-digit'});date.style.whiteSpace='pre-line';tr.appendChild(date);
      [r.duration_hours+' hour(s)',Number(r.amount_rwf).toLocaleString('en-US')+' RWF',r.booking_type==='member'?'FREE MEMBER BOOKING':(r.payment_reference||'—')].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});
      const status=document.createElement('td'),pill=document.createElement('span');pill.className='pill '+(r.status==='confirmed'?'approved':r.status==='rejected'||r.status==='cancelled'?'rejected':'');pill.textContent=r.status;status.appendChild(pill);tr.appendChild(status);
      const action=document.createElement('td');
      if(r.status==='pending'){
-       [['Confirm','confirmed'],['Reject','rejected']].forEach(([label,value])=>{const b=document.createElement('button');b.className='btn small '+(value==='confirmed'?'dark':'ghost');b.textContent=label;b.addEventListener('click',()=>updateBookingStatus(r.id,value));action.appendChild(b);action.appendChild(document.createTextNode(' '))});
+       [['Confirm','confirmed'],['Reject','rejected']].forEach(([label,value])=>{const b=document.createElement('button');b.className='btn small '+(value==='confirmed'?'dark':'ghost');b.textContent=label;b.addEventListener('click',()=>updateBookingStatus(r.id,value,r.booking_type));action.appendChild(b);action.appendChild(document.createTextNode(' '))});
      }else action.textContent='Reviewed';
      tr.appendChild(action);body.appendChild(tr);
    });
  }
- async function updateBookingStatus(id,status){
+ async function updateBookingStatus(id,status,bookingType){
    if(profile?.role!=='super_admin')return;
-   const promptText=status==='confirmed'?'Confirm only after checking the MoMo payment. Continue?':'Reject this booking request?';
+   const promptText=status==='confirmed'?(bookingType==='member'?'Confirm this free booking for an approved member?':'Confirm only after checking the MoMo payment. Continue?'):'Reject this booking request?';
    if(!confirm(promptText))return;
    const {error}=await client.from('court_bookings').update({status,updated_at:new Date().toISOString()}).eq('id',id);
    if(error){message('bookingAdminMessage','Could not update booking: '+error.message,true);return}
