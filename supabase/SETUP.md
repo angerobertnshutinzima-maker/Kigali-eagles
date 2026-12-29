@@ -3,7 +3,7 @@
 ## What is included
 - `admin.html`: Supabase email/password login, role/profile check, registration dashboard, Super Admin-only approve/reject controls, staff invitation form, and dashboard notifications.
 - `supabase-config.js`: browser-safe configuration placeholders.
-- `schema.sql`: database tables, roles and row-level security.
+- `schema.sql`: database tables, roles, row-level security, and the `club-gallery` Storage bucket for team photos.
 
 ## 1. Create a Supabase project
 Create a project at https://supabase.com/dashboard. Open **Project Settings → API** and copy:
@@ -30,10 +30,10 @@ set full_name = excluded.full_name, role = 'super_admin', active = true;
 
 Do not share the password with anyone. Do not create staff accounts by inserting directly into `auth.users`.
 
-## 4. Open the admin portal
+## 4. Team photo gallery\nThe updated schema creates the public-read `club-gallery` Storage bucket and a `club_photos` table. Only an active Super Admin can upload, publish, unpublish or delete photos. Uploads remain Draft until published. Run the updated full `schema.sql` in SQL Editor. Photos must be JPG, PNG or WebP and no larger than 8 MB.\n\n## 5. Open the admin portal
 Publish the repository using GitHub Pages (Settings → Pages → Deploy from branch → main → /(root)), or use your configured hosting provider. Open `/admin.html`, sign in with the invited Super Admin email and password.
 
-## 5. Important current limits
+## 6. Important current limits
 - The admin portal and public registration form are wired for Supabase, but neither will work until a real Supabase project is configured, the SQL is run, and `supabase-config.js` is filled in.
 - Staff invitations and approval actions use the protected `smart-responder` Edge Function; deploy it before using those dashboard actions.
 - New-registration email and dashboard notifications use the `registration-webhook` Edge Function and a Supabase Database Webhook; follow `DEPLOYMENT.md`.
