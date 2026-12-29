@@ -6,7 +6,7 @@ Install the Supabase CLI, log in, then link the project:
 ```sh
 supabase login
 supabase link --project-ref YOUR_PROJECT_REF
-supabase functions deploy admin-api
+supabase functions deploy smart-responder
 supabase functions deploy registration-webhook
 ```
 
