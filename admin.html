@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#081b35"><title>Kigali Eagles | Admin Portal</title>
+<meta name="theme-color" content="#081b35"><meta name="robots" content="noindex,nofollow,noarchive"><title>Kigali Eagles | Admin Portal</title>
 <style>
 :root{--navy:#081b35;--navy2:#102b4e;--gold:#d7ad54;--ink:#172337;--muted:#657286;--line:#e5e8ed;--bg:#f3f5f8;--green:#16744f;--red:#a33}
 *{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}button,input,textarea{font:inherit}.top{background:var(--navy);color:white;padding:18px 4%;display:flex;align-items:center;justify-content:space-between;gap:15px}.brand{font-weight:850;letter-spacing:.04em}.brand small{display:block;color:var(--gold);font-size:10px;letter-spacing:.2em}.wrap{width:min(1100px,92%);margin:34px auto}.panel{background:white;border:1px solid var(--line);border-radius:13px;padding:24px;box-shadow:0 12px 35px #081b350b}.login{max-width:440px;margin:55px auto}.muted{color:var(--muted);font-size:13px}.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:800;margin-bottom:6px}.field input{width:100%;padding:12px;border:1px solid #d5dce6;border-radius:7px}.password-control{display:flex;align-items:stretch;gap:8px}.password-control input{min-width:0;flex:1}.password-toggle{border:1px solid #d5dce6;border-radius:7px;background:#fff;padding:0 13px;font-weight:750;cursor:pointer;color:var(--navy)}.password-toggle:focus-visible{outline:3px solid #d7ad54;outline-offset:2px}.btn{border:0;border-radius:7px;padding:11px 16px;background:var(--gold);font-weight:800;cursor:pointer}.btn.dark{background:var(--navy);color:white}.btn.ghost{background:white;border:1px solid var(--line)}.btn:disabled{opacity:.5;cursor:not-allowed}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0}.stat{background:#f8f9fb;border:1px solid var(--line);border-radius:9px;padding:17px}.stat strong{display:block;font-size:25px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.tab{padding:9px 13px;border:1px solid var(--line);border-radius:7px;background:white;cursor:pointer;font-weight:700}.tab.active{background:var(--navy);color:white}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:11px;text-transform:uppercase;color:var(--muted)}.pill{display:inline-block;border-radius:30px;padding:4px 9px;background:#fff3d6;color:#765719;font-size:11px;font-weight:800}.pill.approved{background:#e4f5ed;color:var(--green)}.pill.rejected{background:#fdeaea;color:var(--red)}.message{padding:11px 13px;border-radius:8px;background:#fff7e6;color:#6b4b12;margin:12px 0;font-size:13px}.message.error{background:#fdeaea;color:#8a2424}.hidden{display:none!important}.empty{padding:25px;text-align:center;color:var(--muted)}.actions{display:flex;gap:6px}.small{font-size:11px;padding:6px 9px}.notice{font-size:12px;color:var(--muted);margin-top:15px}@media(max-width:700px){.grid{grid-template-columns:1fr}.panel{padding:17px}.wrap{margin:20px auto}}
@@ -27,7 +27,7 @@
 <div id="dashMessage" class="message hidden" role="status"></div>
 <div class="grid"><div class="stat"><span class="muted">Total registrations</span><strong id="totalCount">0</strong></div><div class="stat"><span class="muted">Pending review</span><strong id="pendingCount">0</strong></div><div class="stat"><span class="muted">Approved</span><strong id="approvedCount">0</strong></div></div>
 <div class="panel">
-<div class="tabs"><button class="tab active" data-tab="registrations">Registrations</button><button class="tab" data-tab="notifications">Notifications</button><button class="tab" data-tab="gallery" id="galleryTabButton">Photo gallery</button><button class="tab" data-tab="content" id="contentTabButton">Website content</button><button class="tab" data-tab="access">Roles & access</button></div>
+<div class="tabs"><button class="tab active" data-tab="registrations">Registrations</button><button class="tab" data-tab="notifications">Notifications</button><button class="tab" data-tab="gallery" id="galleryTabButton">Photo gallery</button><button class="tab" data-tab="content" id="contentTabButton">Website content</button><button class="tab" data-tab="design" id="designTabButton">Cover & links</button><button class="tab" data-tab="access">Roles & access</button><button class="tab" data-tab="password">Change password</button></div>
 <section id="registrationsTab"><div class="row"><h2>Membership applications</h2><button class="btn ghost small" id="refreshButton">Refresh</button></div><div class="tablewrap"><table><thead><tr><th>Member</th><th>Contact</th><th>Experience</th><th>Submitted</th><th>Status</th><th>Decision</th></tr></thead><tbody id="registrationRows"><tr><td colspan="6">Loading…</td></tr></tbody></table></div></section>
 <section id="notificationsTab" class="hidden"><h2>Dashboard notifications</h2><div id="notificationRows" class="muted">Loading…</div></section>
 <section id="galleryTab" class="hidden">
@@ -51,6 +51,15 @@
 </div>
 <p class="notice">Published text appears on the public website. Saving a draft does not change what visitors see. Only the Super Admin can edit and publish content.</p>
 </section>
+<section id="designTab" class="hidden"><h2>Cover, animation & links</h2><div id="designMessage" class="message hidden"></div>
+<h3>Homepage cover</h3><label>Headline</label><input id="heroTitle" maxlength="160"><label>Introduction</label><textarea id="heroBody"></textarea>
+<label>Background image/video HTTPS URL</label><input id="heroMediaUrl" type="url"><label>Background type</label><select id="heroMediaType"><option value="image">Image</option><option value="video">Video</option><option value="gradient">Animated navy/gold</option></select>
+<label>Animation</label><select id="heroAnimation"><option value="slow-zoom">Slow zoom</option><option value="none">None</option></select>
+<label>Main button name</label><input id="heroCtaLabel"><label>Main button link</label><input id="heroCtaUrl"><label>Second button name</label><input id="heroSecondLabel"><label>Second button link</label><input id="heroSecondUrl">
+<button class="btn ghost" id="heroDraft">Save draft</button><button class="btn dark" id="heroPublish">Publish cover</button><span id="heroStatus" class="pill">Not saved</span>
+<h3>Custom menu links</h3><p>One per line: Name | https://website.com</p><textarea id="customMenus" rows="5"></textarea><h3>Homepage quick links</h3><textarea id="customLinks" rows="5"></textarea>
+<button class="btn ghost" id="linksDraft">Save links draft</button><button class="btn dark" id="linksPublish">Publish links</button><span id="linksStatus" class="pill">Not saved</span></section>
+<section id="passwordTab" class="hidden"><h2>Change your password</h2><p class="muted">Confirm your current password, then choose a new password of at least 8 characters.</p><div id="passwordMessage" class="message hidden" role="status"></div><form id="changePasswordForm" style="max-width:520px"><div class="field"><label for="currentPassword">Current password</label><div class="password-control"><input id="currentPassword" type="password" autocomplete="current-password" required><button class="password-toggle" type="button" data-toggle-password="currentPassword" aria-controls="currentPassword" aria-pressed="false">Show</button></div></div><div class="field"><label for="dashboardNewPassword">New password</label><div class="password-control"><input id="dashboardNewPassword" type="password" minlength="8" autocomplete="new-password" required><button class="password-toggle" type="button" data-toggle-password="dashboardNewPassword" aria-controls="dashboardNewPassword" aria-pressed="false">Show</button></div></div><div class="field"><label for="confirmNewPassword">Confirm new password</label><div class="password-control"><input id="confirmNewPassword" type="password" minlength="8" autocomplete="new-password" required><button class="password-toggle" type="button" data-toggle-password="confirmNewPassword" aria-controls="confirmNewPassword" aria-pressed="false">Show</button></div></div><button class="btn dark" id="changePasswordButton" type="submit">Update password</button></form></section>
 <section id="accessTab" class="hidden"><h2>Staff roles</h2><p class="muted">Accounts and roles are controlled by the Super Admin. Role changes are protected by database policies.</p>
 <div id="inviteMessage" class="message hidden" role="status"></div>
 <form id="inviteForm" style="max-width:520px;border:1px solid var(--line);border-radius:9px;padding:16px;margin:18px 0">
@@ -122,9 +131,9 @@
       showDashboard();
       $('inviteForm').classList.toggle('hidden',profile.role!=='super_admin');
       $('galleryTabButton').classList.toggle('hidden',profile.role!=='super_admin');
-      $('contentTabButton').classList.toggle('hidden',profile.role!=='super_admin');
+      $('contentTabButton').classList.toggle('hidden',profile.role!=='super_admin');$('designTabButton').classList.toggle('hidden',profile.role!=='super_admin');
       await Promise.all([loadRegistrations(),loadNotifications()]);
-      if(profile.role==='super_admin')await Promise.all([loadGallery(),loadSiteContent()]);
+      if(profile.role==='super_admin')await Promise.all([loadGallery(),loadSiteContent(),loadDesign()]);
       document.querySelectorAll('[data-tab="registrations"]').forEach(b=>b.classList.toggle('hidden',!['super_admin','manager','finance','viewer'].includes(profile.role)));
     }catch(error){
       showLogin();
@@ -237,6 +246,19 @@
  document.querySelectorAll('[data-save-content]').forEach(button=>button.addEventListener('click',()=>saveSiteContent(button.dataset.saveContent,button.dataset.publish==='true')));
  $('contentRefresh').addEventListener('click',loadSiteContent);
 
+
+ const parseLinks=v=>v.split(String.fromCharCode(10)).map(line=>{const p=line.split("|");return {label:(p.shift()||"").trim(),url:p.join("|").trim()}}).filter(x=>x.label&&x.url);
+ async function loadDesign(){
+  const {data,error}=await client.from("site_content").select("slug,title,body,is_published").in("slug",["hero","menus","links"]);if(error){message("designMessage",error.message,true);return}
+  const rows=data||[],h=rows.find(x=>x.slug==="hero"),m=rows.find(x=>x.slug==="menus"),l=rows.find(x=>x.slug==="links");let c={};try{c=h?JSON.parse(h.body):{}}catch(e){}
+  $("heroTitle").value=h?.title||"";$("heroBody").value=c.body||"";$("heroMediaUrl").value=c.mediaUrl||"";$("heroMediaType").value=c.mediaType||"image";$("heroAnimation").value=c.animation||"slow-zoom";$("heroCtaLabel").value=c.ctaLabel||"";$("heroCtaUrl").value=c.ctaUrl||"";$("heroSecondLabel").value=c.secondLabel||"";$("heroSecondUrl").value=c.secondUrl||"";
+  $("heroStatus").textContent=h?(h.is_published?"Published":"Draft"):"Not saved";const fmt=xs=>(xs||[]).map(x=>x.label+" | "+x.url).join(String.fromCharCode(10));try{$("customMenus").value=m?fmt(JSON.parse(m.body)):"";$("customLinks").value=l?fmt(JSON.parse(l.body)):""}catch(e){}$("linksStatus").textContent=m||l?((m?.is_published&&l?.is_published)?"Published":"Draft"):"Not saved";
+ }
+ async function saveDesign(slug,title,body,publish){const user=(await client.auth.getUser()).data.user;const {error}=await client.from("site_content").upsert({slug,title,body,is_published:publish,updated_by:user.id,updated_at:new Date().toISOString()},{onConflict:"slug"});if(error){message("designMessage",error.message,true);return false}message("designMessage",publish?"Published successfully.":"Saved as draft.");return true}
+ async function saveHero(publish){const title=$("heroTitle").value.trim();if(!title){message("designMessage","Enter a headline.",true);return}const c={body:$("heroBody").value,mediaUrl:$("heroMediaUrl").value.trim(),mediaType:$("heroMediaType").value,animation:$("heroAnimation").value,ctaLabel:$("heroCtaLabel").value,ctaUrl:$("heroCtaUrl").value,secondLabel:$("heroSecondLabel").value,secondUrl:$("heroSecondUrl").value};if(c.mediaUrl&&!c.mediaUrl.startsWith("https://")){message("designMessage","Use a public HTTPS URL.",true);return}if(await saveDesign("hero",title,JSON.stringify(c),publish))$("heroStatus").textContent=publish?"Published":"Draft"}
+ async function saveLinks(publish){const m=parseLinks($("customMenus").value),l=parseLinks($("customLinks").value);if([...m,...l].some(x=>!x.url.startsWith("https://")&&!x.url.startsWith("#"))){message("designMessage","Use HTTPS links or #section anchors.",true);return}if(!await saveDesign("menus","Custom menu links",JSON.stringify(m),publish))return;if(await saveDesign("links","Homepage quick links",JSON.stringify(l),publish))$("linksStatus").textContent=publish?"Published":"Draft"}
+ $("heroDraft").addEventListener("click",()=>saveHero(false));$("heroPublish").addEventListener("click",()=>saveHero(true));$("linksDraft").addEventListener("click",()=>saveLinks(false));$("linksPublish").addEventListener("click",()=>saveLinks(true));
+
  async function loadNotifications(){
    const host=$('notificationRows');const res=await client.from('notifications').select('id,title,body,event_type,created_at,read_at').order('created_at',{ascending:false}).limit(50);
    if(res.error){host.textContent='Notifications are not available: '+res.error.message;return}
@@ -279,9 +301,24 @@
    if(result.error||result.data?.error){message('inviteMessage',result.data?.error||result.error?.message||'Invitation failed',true);return}
    $('inviteForm').reset();message('inviteMessage','Invitation sent. The staff member must accept it from their email.');
  });
+ $('changePasswordForm').addEventListener('submit',async e=>{
+   e.preventDefault();clearMessage('passwordMessage');
+   if(!profile){message('passwordMessage','Sign in first.',true);return}
+   const current=$('currentPassword').value,newPassword=$('dashboardNewPassword').value,confirm=$('confirmNewPassword').value;
+   if(newPassword.length<8){message('passwordMessage','New password must contain at least 8 characters.',true);return}
+   if(newPassword!==confirm){message('passwordMessage','The new passwords do not match.',true);return}
+   const button=$('changePasswordButton');button.disabled=true;button.textContent='Updating…';
+   const user=(await client.auth.getUser()).data.user;
+   const verified=await client.auth.signInWithPassword({email:user.email,password:current});
+   if(verified.error){button.disabled=false;button.textContent='Update password';message('passwordMessage','Current password is incorrect.',true);return}
+   const changed=await client.auth.updateUser({password:newPassword});
+   button.disabled=false;button.textContent='Update password';
+   if(changed.error){message('passwordMessage','Password update failed: '+changed.error.message,true);return}
+   $('changePasswordForm').reset();message('passwordMessage','Password changed successfully. Use the new password next time you sign in.');
+ });
  $('logoutButton').addEventListener('click',async()=>{await client.auth.signOut();profile=null;showLogin()});
  $('refreshButton').addEventListener('click',()=>{loadRegistrations();loadNotifications()});
- document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['registrations','notifications','gallery','content','access'].forEach(x=>$(x+'Tab').classList.toggle('hidden',x!==b.dataset.tab))}));
+ document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['registrations','notifications','gallery','content','design','access','password'].forEach(x=>$(x+'Tab').classList.toggle('hidden',x!==b.dataset.tab))}));
  if(configured){
    client=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
    client.auth.onAuthStateChange((event,session)=>{
