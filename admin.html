@@ -14,7 +14,8 @@
 <section class="panel login" id="loginPanel">
 <h1 style="margin:0 0 5px">Admin sign in</h1><p class="muted">Sign in with an account created by the club Super Admin.</p>
 <div id="loginMessage" class="message hidden" role="status"></div>
-<form id="loginForm"><div class="field"><label>Email address</label><input id="email" type="email" autocomplete="username" required value="Kigali.eagles.pickleball.club@gmail.com"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password" required></div><button class="btn dark" id="loginButton" type="submit" style="width:100%">Sign in securely</button></form>
+<form id="loginForm"><div class="field"><label>Email address</label><input id="email" type="email" autocomplete="username" required ></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password" required></div><button class="btn dark" id="loginButton" type="submit" style="width:100%">Sign in securely</button></form>
+<button class="btn ghost" id="resetButton" type="button" style="width:100%;margin-top:10px">Forgot password?</button>
 <p class="notice">No public sign-up is available. Staff accounts must be created through a trusted Super Admin process.</p>
 </section>
 <section id="dashboard" class="hidden">
@@ -96,6 +97,17 @@
  $('loginButton').disabled=false;$('loginButton').textContent='Sign in securely';
  if(res.error){message('loginMessage',res.error.message,true);return}await loadDashboard();
  });
+ $('resetButton').addEventListener('click',async()=>{
+   clearMessage('loginMessage');
+   if(!configured){message('loginMessage','Supabase is not configured yet.',true);return}
+   const email=$('email').value.trim();
+   if(!email){message('loginMessage','Enter your email address first, then tap Forgot password.',true);$('email').focus();return}
+   const button=$('resetButton');button.disabled=true;button.textContent='Sending reset email…';
+   const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});
+   button.disabled=false;button.textContent='Forgot password?';
+   if(error){message('loginMessage',error.message,true);return}
+   message('loginMessage','If this email belongs to an account, a password reset link has been sent. Check your inbox and spam folder.');
+ });
  $('inviteForm').addEventListener('submit',async e=>{
    e.preventDefault();if(profile?.role!=='super_admin'){message('inviteMessage','Only the Super Admin can invite staff.',true);return}
    const button=$('inviteButton');button.disabled=true;button.textContent='Sending invitation…';
@@ -107,7 +119,18 @@
  $('logoutButton').addEventListener('click',async()=>{await client.auth.signOut();profile=null;showLogin()});
  $('refreshButton').addEventListener('click',()=>{loadRegistrations();loadNotifications()});
  document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['registrations','notifications','access'].forEach(x=>$(x+'Tab').classList.toggle('hidden',x!==b.dataset.tab))}));
- if(configured){client=window.supabase.createClient(cfg.url,cfg.anonKey);client.auth.getSession().then(({data})=>{if(data.session)loadDashboard()})}
+ if(configured){
+   client=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+   client.auth.onAuthStateChange((event,session)=>{
+     if(event==='SIGNED_OUT'){profile=null;showLogin()}
+     if(event==='PASSWORD_RECOVERY'){message('loginMessage','Password reset link verified. Follow the instructions from your email to set a new password.')}
+     if(session&&event==='SIGNED_IN'){setTimeout(()=>loadDashboard(),0)}
+   });
+   client.auth.getSession().then(({data,error})=>{
+     if(error){message('loginMessage','Could not restore your sign-in session. Please sign in again.',true);return}
+     if(data.session)loadDashboard();
+   });
+ }
  else message('loginMessage','Setup required: add your Supabase Project URL and anon public key to supabase-config.js.',true);
 })();
 </script>
