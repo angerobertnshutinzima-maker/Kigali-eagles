@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /admin-login.html
+Disallow: /admin/
+
+Sitemap: https://kigali-eagles.pages.dev/sitemap.xml
