@@ -17,7 +17,7 @@ In Supabase, open **SQL Editor → New query**, paste the full contents of `supa
 
 ## 3. Create the first Super Admin
 In Supabase **Authentication → Users**, add the club owner's email:
-`angerobertnshutinzima@gmail.com`
+`Kigali.eagles.pickleball.club@gmail.com`
 
 Use the invite flow so the owner can set their own password. After the user exists, copy that user's UUID. In SQL Editor run the statement below, replacing the UUID and name:
 
