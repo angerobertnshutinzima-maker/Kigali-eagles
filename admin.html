@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#081b35"><title>Kigali Eagles | Admin Portal</title>
+<style>
+:root{--navy:#081b35;--navy2:#102b4e;--gold:#d7ad54;--ink:#172337;--muted:#657286;--line:#e5e8ed;--bg:#f3f5f8;--green:#16744f;--red:#a33}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}button,input,textarea{font:inherit}.top{background:var(--navy);color:white;padding:18px 4%;display:flex;align-items:center;justify-content:space-between;gap:15px}.brand{font-weight:850;letter-spacing:.04em}.brand small{display:block;color:var(--gold);font-size:10px;letter-spacing:.2em}.wrap{width:min(1100px,92%);margin:34px auto}.panel{background:white;border:1px solid var(--line);border-radius:13px;padding:24px;box-shadow:0 12px 35px #081b350b}.login{max-width:440px;margin:55px auto}.muted{color:var(--muted);font-size:13px}.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:800;margin-bottom:6px}.field input{width:100%;padding:12px;border:1px solid #d5dce6;border-radius:7px}.btn{border:0;border-radius:7px;padding:11px 16px;background:var(--gold);font-weight:800;cursor:pointer}.btn.dark{background:var(--navy);color:white}.btn.ghost{background:white;border:1px solid var(--line)}.btn:disabled{opacity:.5;cursor:not-allowed}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0}.stat{background:#f8f9fb;border:1px solid var(--line);border-radius:9px;padding:17px}.stat strong{display:block;font-size:25px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.tab{padding:9px 13px;border:1px solid var(--line);border-radius:7px;background:white;cursor:pointer;font-weight:700}.tab.active{background:var(--navy);color:white}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:11px;text-transform:uppercase;color:var(--muted)}.pill{display:inline-block;border-radius:30px;padding:4px 9px;background:#fff3d6;color:#765719;font-size:11px;font-weight:800}.pill.approved{background:#e4f5ed;color:var(--green)}.pill.rejected{background:#fdeaea;color:var(--red)}.message{padding:11px 13px;border-radius:8px;background:#fff7e6;color:#6b4b12;margin:12px 0;font-size:13px}.message.error{background:#fdeaea;color:#8a2424}.hidden{display:none!important}.empty{padding:25px;text-align:center;color:var(--muted)}.actions{display:flex;gap:6px}.small{font-size:11px;padding:6px 9px}.notice{font-size:12px;color:var(--muted);margin-top:15px}@media(max-width:700px){.grid{grid-template-columns:1fr}.panel{padding:17px}.wrap{margin:20px auto}}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand">🦅 KIGALI EAGLES<small>SECURE CLUB ADMINISTRATION</small></div><a href="index.html" style="color:#fff;text-decoration:none;font-size:13px">← Public website</a></header>
+<main class="wrap">
+<section class="panel login" id="loginPanel">
+<h1 style="margin:0 0 5px">Admin sign in</h1><p class="muted">Sign in with an account created by the club Super Admin.</p>
+<div id="loginMessage" class="message hidden" role="status"></div>
+<form id="loginForm"><div class="field"><label>Email address</label><input id="email" type="email" autocomplete="username" required ></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password" required></div><button class="btn dark" id="loginButton" type="submit" style="width:100%">Sign in securely</button></form>
+<button class="btn ghost" id="resetButton" type="button" style="width:100%;margin-top:10px">Forgot password?</button>
+<form id="newPasswordForm" class="hidden" style="margin-top:18px">
+<div class="field"><label>New password (at least 8 characters)</label><input id="newPassword" type="password" minlength="8" autocomplete="new-password" required></div>
+<button class="btn dark" type="submit" style="width:100%">Save new password</button>
+</form>
+<p class="notice">No public sign-up is available. Staff accounts must be created through a trusted Super Admin process.</p>
+</section>
+<section id="dashboard" class="hidden">
+<div class="row"><div><div class="muted">KIGALI EAGLES / ADMIN</div><h1 style="margin:4px 0">Club dashboard</h1><div class="muted" id="userLine"></div></div><button class="btn ghost" id="logoutButton">Sign out</button></div>
+<div id="dashMessage" class="message hidden" role="status"></div>
+<div class="grid"><div class="stat"><span class="muted">Total registrations</span><strong id="totalCount">0</strong></div><div class="stat"><span class="muted">Pending review</span><strong id="pendingCount">0</strong></div><div class="stat"><span class="muted">Approved</span><strong id="approvedCount">0</strong></div></div>
+<div class="panel">
+<div class="tabs"><button class="tab active" data-tab="registrations">Registrations</button><button class="tab" data-tab="notifications">Notifications</button><button class="tab" data-tab="gallery" id="galleryTabButton">Photo gallery</button><button class="tab" data-tab="content" id="contentTabButton">Website content</button><button class="tab" data-tab="access">Roles & access</button></div>
+<section id="registrationsTab"><div class="row"><h2>Membership applications</h2><button class="btn ghost small" id="refreshButton">Refresh</button></div><div class="tablewrap"><table><thead><tr><th>Member</th><th>Contact</th><th>Experience</th><th>Submitted</th><th>Status</th><th>Decision</th></tr></thead><tbody id="registrationRows"><tr><td colspan="6">Loading…</td></tr></tbody></table></div></section>
+<section id="notificationsTab" class="hidden"><h2>Dashboard notifications</h2><div id="notificationRows" class="muted">Loading…</div></section>
+<section id="galleryTab" class="hidden">
+<div class="row"><div><h2>Team photo gallery</h2><p class="muted">Upload photos as drafts, then publish them to the public website.</p></div><button class="btn ghost small" id="galleryRefresh">Refresh</button></div>
+<div id="galleryMessage" class="message hidden" role="status"></div>
+<form id="photoUploadForm" style="max-width:620px;border:1px solid var(--line);border-radius:9px;padding:16px;margin:18px 0">
+<h3>Upload a team photo</h3>
+<div class="field"><label>Photo title *</label><input id="photoTitle" required maxlength="120" placeholder="Kigali Eagles training day"></div>
+<div class="field"><label>Caption (optional)</label><input id="photoCaption" maxlength="240" placeholder="A great day on court"></div>
+<div class="field"><label>Choose photo *</label><input id="photoFile" type="file" accept="image/jpeg,image/png,image/webp" required></div>
+<p class="notice">JPG, PNG or WebP only. Maximum file size: 8 MB. New uploads remain Draft until you publish them.</p>
+<button class="btn dark" id="photoUploadButton" type="submit">Upload as draft</button>
+</form>
+<h3>Uploaded photos</h3><div id="adminPhotoList" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))"><p class="muted">Loading photos…</p></div>
+</section>
+<section id="contentTab" class="hidden">
+<div class="row"><div><h2>Website content</h2><p class="muted">Write and publish the words visitors see on the public website.</p></div><button class="btn ghost small" id="contentRefresh">Refresh</button></div>
+<div id="contentMessage" class="message hidden" role="status"></div>
+<div id="contentEditors" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+<article class="panel" style="padding:16px"><h3>Home</h3><p class="muted">Welcome headline and introduction</p><div class="field"><label>Heading</label><input id="content-home-title" maxlength="160"></div><div class="field"><label>Text</label><textarea id="content-home-body" rows="5" maxlength="3000" style="width:100%;padding:12px;border:1px solid #d5dce6;border-radius:7px;resize:vertical"></textarea></div><div class="row"><span id="content-home-status" class="pill">Not saved</span><div class="actions"><button class="btn ghost small" data-save-content="home" data-publish="false">Save draft</button><button class="btn dark small" data-save-content="home" data-publish="true">Publish</button></div></div></article><article class="panel" style="padding:16px"><h3>About Us</h3><p class="muted">Who Kigali Eagles are</p><div class="field"><label>Heading</label><input id="content-about-title" maxlength="160"></div><div class="field"><label>Text</label><textarea id="content-about-body" rows="5" maxlength="3000" style="width:100%;padding:12px;border:1px solid #d5dce6;border-radius:7px;resize:vertical"></textarea></div><div class="row"><span id="content-about-status" class="pill">Not saved</span><div class="actions"><button class="btn ghost small" data-save-content="about" data-publish="false">Save draft</button><button class="btn dark small" data-save-content="about" data-publish="true">Publish</button></div></div></article><article class="panel" style="padding:16px"><h3>Our Vision</h3><p class="muted">The club's long-term direction</p><div class="field"><label>Heading</label><input id="content-vision-title" maxlength="160"></div><div class="field"><label>Text</label><textarea id="content-vision-body" rows="5" maxlength="3000" style="width:100%;padding:12px;border:1px solid #d5dce6;border-radius:7px;resize:vertical"></textarea></div><div class="row"><span id="content-vision-status" class="pill">Not saved</span><div class="actions"><button class="btn ghost small" data-save-content="vision" data-publish="false">Save draft</button><button class="btn dark small" data-save-content="vision" data-publish="true">Publish</button></div></div></article><article class="panel" style="padding:16px"><h3>Our Mission</h3><p class="muted">What the club works to achieve</p><div class="field"><label>Heading</label><input id="content-mission-title" maxlength="160"></div><div class="field"><label>Text</label><textarea id="content-mission-body" rows="5" maxlength="3000" style="width:100%;padding:12px;border:1px solid #d5dce6;border-radius:7px;resize:vertical"></textarea></div><div class="row"><span id="content-mission-status" class="pill">Not saved</span><div class="actions"><button class="btn ghost small" data-save-content="mission" data-publish="false">Save draft</button><button class="btn dark small" data-save-content="mission" data-publish="true">Publish</button></div></div></article>
+</div>
+<p class="notice">Published text appears on the public website. Saving a draft does not change what visitors see. Only the Super Admin can edit and publish content.</p>
+</section>
+<section id="accessTab" class="hidden"><h2>Staff roles</h2><p class="muted">Accounts and roles are controlled by the Super Admin. Role changes are protected by database policies.</p>
+<div id="inviteMessage" class="message hidden" role="status"></div>
+<form id="inviteForm" style="max-width:520px;border:1px solid var(--line);border-radius:9px;padding:16px;margin:18px 0">
+<h3>Invite a staff member</h3>
+<div class="field"><label>Full name</label><input id="staffName" required maxlength="120"></div>
+<div class="field"><label>Email address</label><input id="staffEmail" type="email" required></div>
+<div class="field"><label>Role</label><select id="staffRole" style="width:100%;padding:12px;border:1px solid #d5dce6;border-radius:7px"><option value="manager">Manager</option><option value="finance">Finance</option><option value="media_manager">Media Manager</option><option value="viewer">Viewer</option></select></div>
+<button class="btn dark" id="inviteButton" type="submit">Send invitation</button>
+</form><ul><li><b>Super Admin:</b> full control; sole authority to approve or reject registrations.</li><li><b>Manager:</b> club operations and permitted member information.</li><li><b>Finance:</b> finance-related operational access.</li><li><b>Media Manager:</b> media and announcements (media tools are a later module).</li><li><b>Viewer:</b> read-only access.</li></ul><div class="message">Never put a service-role key in this page. Staff invitations are processed by the protected server-side function.</div></section>
+</div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script>
+(function(){
+ const cfg=window.KIGALI_EAGLES_SUPABASE||{};
+ const configured=!!(cfg.url&&cfg.anonKey&&window.supabase);
+ const $=id=>document.getElementById(id);
+ let client=null, profile=null, registrations=[]; const PHOTO_BUCKET='club-gallery'; const CONTENT_KEYS=['home','about','vision','mission'];
+ function message(id,text,error=false){const el=$(id);el.textContent=text;el.classList.remove('hidden','error');if(error)el.classList.add('error')}
+ function clearMessage(id){$(id).classList.add('hidden')}
+ function showLogin(){ $('loginPanel').classList.remove('hidden');$('dashboard').classList.add('hidden') }
+ function showDashboard(){ $('loginPanel').classList.add('hidden');$('dashboard').classList.remove('hidden') }
+ function fmt(v){return v?new Date(v).toLocaleString():'—'}
+ async function loadDashboard(){
+   const p=await client.from('profiles').select('full_name,role,active').eq('id',(await client.auth.getUser()).data.user.id).single();
+   if(p.error||!p.data||!p.data.active){await client.auth.signOut();showLogin();message('loginMessage','Your account has no active club profile. Ask the Super Admin.',true);return}
+   profile=p.data;$('userLine').textContent=(profile.full_name||'Club staff')+' • '+profile.role.replaceAll('_',' ');
+   showDashboard();$('inviteForm').classList.toggle('hidden',profile.role!=='super_admin');$('galleryTabButton').classList.toggle('hidden',profile.role!=='super_admin');$('contentTabButton').classList.toggle('hidden',profile.role!=='super_admin');await Promise.all([loadRegistrations(),loadNotifications()]);if(profile.role==='super_admin'){await Promise.all([loadGallery(),loadSiteContent()]);}
+   document.querySelectorAll('[data-tab="registrations"]').forEach(b=>b.classList.toggle('hidden',!['super_admin','manager','finance','viewer'].includes(profile.role)));
+ }
+ async function loadRegistrations(){
+   const body=$('registrationRows');body.innerHTML='<tr><td colspan="6">Loading…</td></tr>';
+   const res=await client.from('registrations').select('id,full_name,email,phone,experience,status,created_at').order('created_at',{ascending:false}).limit(200);
+   if(res.error){body.innerHTML='<tr><td colspan="6">Could not load registrations.</td></tr>';message('dashMessage',res.error.message,true);return}
+   registrations=res.data||[];$('totalCount').textContent=registrations.length;$('pendingCount').textContent=registrations.filter(x=>x.status==='pending').length;$('approvedCount').textContent=registrations.filter(x=>x.status==='approved').length;
+   body.innerHTML='';
+   if(!registrations.length){body.innerHTML='<tr><td colspan="6" class="empty">No registrations yet.</td></tr>';return}
+   registrations.forEach(r=>{
+     const tr=document.createElement('tr');
+     const cells=[r.full_name,r.email+'\n'+r.phone,r.experience||'—',fmt(r.created_at)];
+     cells.forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i===1)td.style.whiteSpace='pre-line';tr.appendChild(td)});
+     const status=document.createElement('td'),pill=document.createElement('span');pill.className='pill '+r.status;pill.textContent=r.status;status.appendChild(pill);tr.appendChild(status);
+     const action=document.createElement('td');
+     if(profile.role==='super_admin'&&r.status==='pending'){
+       [['Approve','approved'],['Reject','rejected']].forEach(([label,value])=>{const b=document.createElement('button');b.className='btn small '+(value==='approved'?'dark':'ghost');b.textContent=label;b.addEventListener('click',()=>review(r.id,value));action.appendChild(b);action.appendChild(document.createTextNode(' '))});
+     }else action.textContent=profile.role==='super_admin'?'Reviewed':'View only';
+     tr.appendChild(action);body.appendChild(tr);
+   });
+ }
+ async function review(id,status){
+   if(profile.role!=='super_admin')return;
+   const note=prompt('Optional review note:')||null;
+   const res=await client.functions.invoke('smart-responder',{body:{action:'review_registration',registration_id:id,status,review_note:note}});
+   if(res.error||res.data?.error){message('dashMessage',res.data?.error||res.error?.message||'Review failed',true);return}
+   message('dashMessage','Registration '+status+'.');await loadRegistrations();await loadNotifications();
+ }
+
+ async function loadGallery(){
+   const host=$('adminPhotoList');host.textContent='Loading photos…';
+   const {data,error}=await client.from('club_photos').select('id,title,caption,storage_path,is_published,created_at').order('created_at',{ascending:false});
+   if(error){host.textContent='Gallery setup is not complete: '+error.message;return}
+   host.innerHTML='';
+   if(!data||!data.length){host.textContent='No team photos uploaded yet.';return}
+   for(const photo of data){
+     const asset=client.storage.from(PHOTO_BUCKET).getPublicUrl(photo.storage_path).data;
+     const card=document.createElement('article');card.className='panel';card.style.padding='12px';
+     const img=document.createElement('img');img.src=asset.publicUrl;img.alt=photo.title;img.style.cssText='width:100%;height:155px;object-fit:cover;border-radius:8px';
+     const title=document.createElement('b');title.textContent=photo.title;title.style.display='block';title.style.marginTop='9px';
+     const caption=document.createElement('p');caption.className='muted';caption.textContent=photo.caption||'No caption';
+     const state=document.createElement('span');state.className='pill '+(photo.is_published?'approved':'');state.textContent=photo.is_published?'Published':'Draft';
+     const actions=document.createElement('div');actions.className='actions';actions.style.marginTop='10px';
+     const toggle=document.createElement('button');toggle.className='btn small '+(photo.is_published?'ghost':'dark');toggle.textContent=photo.is_published?'Unpublish':'Publish';toggle.addEventListener('click',()=>setPhotoPublished(photo.id,!photo.is_published));
+     const del=document.createElement('button');del.className='btn ghost small';del.textContent='Delete';del.addEventListener('click',()=>deletePhoto(photo));
+     actions.append(toggle,del);card.append(img,title,caption,state,actions);host.appendChild(card);
+   }
+ }
+ async function setPhotoPublished(id,published){
+   if(profile?.role!=='super_admin')return;
+   const {error}=await client.from('club_photos').update({is_published:published}).eq('id',id);
+   if(error){message('galleryMessage',error.message,true);return}
+   message('galleryMessage',published?'Photo published on the website.':'Photo moved back to Draft.');await loadGallery();
+ }
+ async function deletePhoto(photo){
+   if(profile?.role!=='super_admin'||!confirm('Permanently delete this photo?'))return;
+   const storage=await client.storage.from(PHOTO_BUCKET).remove([photo.storage_path]);
+   if(storage.error){message('galleryMessage','Could not delete image file: '+storage.error.message,true);return}
+   const {error}=await client.from('club_photos').delete().eq('id',photo.id);
+   if(error){message('galleryMessage','Image file removed but photo record could not be deleted: '+error.message,true);return}
+   message('galleryMessage','Photo deleted.');await loadGallery();
+ }
+ $('photoUploadForm').addEventListener('submit',async e=>{
+   e.preventDefault();clearMessage('galleryMessage');
+   if(profile?.role!=='super_admin'){message('galleryMessage','Only the Super Admin can upload photos.',true);return}
+   const file=$('photoFile').files[0],title=$('photoTitle').value.trim(),caption=$('photoCaption').value.trim();
+   if(!file){message('galleryMessage','Choose a photo first.',true);return}
+   if(!['image/jpeg','image/png','image/webp'].includes(file.type)){message('galleryMessage','Choose a JPG, PNG or WebP image.',true);return}
+   if(file.size>8*1024*1024){message('galleryMessage','The photo must be 8 MB or smaller.',true);return}
+   const button=$('photoUploadButton');button.disabled=true;button.textContent='Uploading…';
+   const user=(await client.auth.getUser()).data.user;
+   const ext=file.type==='image/jpeg'?'jpg':file.type==='image/png'?'png':'webp';
+   const path=user.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,9)+'.'+ext;
+   const uploaded=await client.storage.from(PHOTO_BUCKET).upload(path,file,{contentType:file.type,upsert:false});
+   if(uploaded.error){button.disabled=false;button.textContent='Upload as draft';message('galleryMessage','Upload failed: '+uploaded.error.message,true);return}
+   const saved=await client.from('club_photos').insert({title,caption:caption||null,storage_path:path,uploaded_by:user.id,is_published:false}).select('id').single();
+   if(saved.error){await client.storage.from(PHOTO_BUCKET).remove([path]);button.disabled=false;button.textContent='Upload as draft';message('galleryMessage','Photo details could not be saved: '+saved.error.message,true);return}
+   e.target.reset();button.disabled=false;button.textContent='Upload as draft';message('galleryMessage','Photo uploaded as Draft. Publish it when ready.');await loadGallery();
+ });
+ $('galleryRefresh').addEventListener('click',loadGallery);
+
+
+ async function loadSiteContent(){
+   const {data,error}=await client.from('site_content').select('slug,title,body,is_published').in('slug',CONTENT_KEYS);
+   if(error){message('contentMessage','Content manager setup is not complete: '+error.message,true);return}
+   const rows=data||[];
+   CONTENT_KEYS.forEach(slug=>{
+     const row=rows.find(x=>x.slug===slug);
+     $('content-'+slug+'-title').value=row?.title||'';
+     $('content-'+slug+'-body').value=row?.body||'';
+     const status=$('content-'+slug+'-status');status.textContent=row?(row.is_published?'Published':'Draft'):'Not saved';status.className='pill '+(row?.is_published?'approved':'');
+   });
+ }
+ async function saveSiteContent(slug,publish){
+   if(profile?.role!=='super_admin'||!CONTENT_KEYS.includes(slug))return;
+   const title=$('content-'+slug+'-title').value.trim(),body=$('content-'+slug+'-body').value.trim();
+   if(!title||!body){message('contentMessage','Add both a heading and text before saving.',true);return}
+   const user=(await client.auth.getUser()).data.user;
+   const {error}=await client.from('site_content').upsert({slug,title,body,is_published:publish,updated_by:user.id,updated_at:new Date().toISOString()},{onConflict:'slug'});
+   if(error){message('contentMessage','Could not save '+slug+': '+error.message,true);return}
+   message('contentMessage',publish?'Published '+slug+' content on the website.':'Saved '+slug+' as a draft.');
+   const status=$('content-'+slug+'-status');status.textContent=publish?'Published':'Draft';status.className='pill '+(publish?'approved':'');
+ }
+ document.querySelectorAll('[data-save-content]').forEach(button=>button.addEventListener('click',()=>saveSiteContent(button.dataset.saveContent,button.dataset.publish==='true')));
+ $('contentRefresh').addEventListener('click',loadSiteContent);
+
+ async function loadNotifications(){
+   const host=$('notificationRows');const res=await client.from('notifications').select('id,title,body,event_type,created_at,read_at').order('created_at',{ascending:false}).limit(50);
+   if(res.error){host.textContent='Notifications are not available: '+res.error.message;return}
+   host.innerHTML='';
+   if(!res.data.length){host.textContent='No notifications yet.';return}
+   res.data.forEach(n=>{const item=document.createElement('article');item.style.cssText='padding:13px 0;border-bottom:1px solid #e5e8ed';const h=document.createElement('b');h.textContent=n.title;const p=document.createElement('p');p.textContent=n.body;p.style.margin='5px 0';const small=document.createElement('small');small.className='muted';small.textContent=fmt(n.created_at)+(n.read_at?' • Read':' • New');item.append(h,p,small);host.appendChild(item)});
+ }
+ $('loginForm').addEventListener('submit',async e=>{e.preventDefault();clearMessage('loginMessage');if(!configured){message('loginMessage','Supabase is not configured yet. Follow supabase/SETUP.md first.',true);return}
+ $('loginButton').disabled=true;$('loginButton').textContent='Signing in…';
+ const res=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+ $('loginButton').disabled=false;$('loginButton').textContent='Sign in securely';
+ if(res.error){message('loginMessage',res.error.message,true);return}await loadDashboard();
+ });
+ $('newPasswordForm').addEventListener('submit',async e=>{
+   e.preventDefault();clearMessage('loginMessage');
+   const password=$('newPassword').value;
+   if(password.length<8){message('loginMessage','Use at least 8 characters for your new password.',true);return}
+   const {error}=await client.auth.updateUser({password});
+   if(error){message('loginMessage',error.message,true);return}
+   $('newPasswordForm').classList.add('hidden');$('loginForm').classList.remove('hidden');$('resetButton').classList.remove('hidden');$('loginForm').reset();
+   message('loginMessage','Password updated successfully. Sign in with your new password.');
+   await client.auth.signOut();
+ });
+ $('resetButton').addEventListener('click',async()=>{
+   clearMessage('loginMessage');
+   if(!configured){message('loginMessage','Supabase is not configured yet.',true);return}
+   const email=$('email').value.trim();
+   if(!email){message('loginMessage','Enter your email address first, then tap Forgot password.',true);$('email').focus();return}
+   const button=$('resetButton');button.disabled=true;button.textContent='Sending reset email…';
+   const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});
+   button.disabled=false;button.textContent='Forgot password?';
+   if(error){message('loginMessage',error.message,true);return}
+   message('loginMessage','If this email belongs to an account, a password reset link has been sent. Check your inbox and spam folder.');
+ });
+ $('inviteForm').addEventListener('submit',async e=>{
+   e.preventDefault();if(profile?.role!=='super_admin'){message('inviteMessage','Only the Super Admin can invite staff.',true);return}
+   const button=$('inviteButton');button.disabled=true;button.textContent='Sending invitation…';
+   const result=await client.functions.invoke('smart-responder',{body:{action:'invite_staff',full_name:$('staffName').value.trim(),email:$('staffEmail').value.trim(),role:$('staffRole').value}});
+   button.disabled=false;button.textContent='Send invitation';
+   if(result.error||result.data?.error){message('inviteMessage',result.data?.error||result.error?.message||'Invitation failed',true);return}
+   $('inviteForm').reset();message('inviteMessage','Invitation sent. The staff member must accept it from their email.');
+ });
+ $('logoutButton').addEventListener('click',async()=>{await client.auth.signOut();profile=null;showLogin()});
+ $('refreshButton').addEventListener('click',()=>{loadRegistrations();loadNotifications()});
+ document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['registrations','notifications','gallery','content','access'].forEach(x=>$(x+'Tab').classList.toggle('hidden',x!==b.dataset.tab))}));
+ if(configured){
+   client=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+   client.auth.onAuthStateChange((event,session)=>{
+     if(event==='SIGNED_OUT'){profile=null;showLogin()}
+     if(event==='PASSWORD_RECOVERY'){$('loginForm').classList.add('hidden');$('resetButton').classList.add('hidden');$('newPasswordForm').classList.remove('hidden');message('loginMessage','Password reset link verified. Enter your new password below.')}
+     if(session&&event==='SIGNED_IN'){setTimeout(()=>loadDashboard(),0)}
+   });
+   client.auth.getSession().then(({data,error})=>{
+     if(error){message('loginMessage','Could not restore your sign-in session. Please sign in again.',true);return}
+     if(data.session)loadDashboard();
+   });
+ }
+ else message('loginMessage','Setup required: add your Supabase Project URL and anon public key to supabase-config.js.',true);
+})();
+</script>
+</body></html>
