@@ -266,12 +266,21 @@
      });
      if(error){
        let detail=error.message||'Request failed';
-       try{if(error.context){const body=await error.context.json();if(body?.error)detail=body.error}}catch{}
+       try{
+         if(error.context){
+           const body=await error.context.json();
+           if(body?.diagnostic) detail += ' | DIAGNOSTIC: '+JSON.stringify(body.diagnostic);
+           else if(body?.error) detail=body.error;
+         }
+       }catch{}
        message('dashMessage','Could not '+status+' registration: '+detail,true);
        return;
      }
      if(data?.error||!data?.ok){
-       message('dashMessage','Could not '+status+' registration: '+(data?.error||'Unexpected server response'),true);
+       const detail=data?.diagnostic
+         ? (data.error||'Request failed')+' | DIAGNOSTIC: '+JSON.stringify(data.diagnostic)
+         : (data?.error||'Unexpected server response');
+       message('dashMessage','Could not '+status+' registration: '+detail,true);
        return;
      }
      if(data.email_sent===true){
