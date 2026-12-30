@@ -286,7 +286,8 @@
      if(data.email_sent===true){
        message('dashMessage','Registration '+status+' successfully. Decision email sent to the applicant.');
      }else{
-       message('dashMessage','Registration '+status+' successfully, but the applicant email was NOT sent. Check Supabase Edge Function secrets: RESEND_API_KEY and CLUB_FROM_EMAIL.',true);
+       const mailDetail = data?.email_error ? ' Details: '+data.email_error : ' No email error details were returned.';
+       message('dashMessage','Registration '+status+' successfully, but the applicant email was NOT sent.'+mailDetail,true);
      }
      await loadRegistrations();
      await loadNotifications();
