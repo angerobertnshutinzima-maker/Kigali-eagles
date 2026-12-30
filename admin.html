@@ -71,6 +71,18 @@
 <div class="field"><label>Location / court address</label><input id="setting-location" maxlength="240" placeholder="Nyarutarama, Kigali, Rwanda"></div>
 <div class="field"><label>Google Maps link (optional)</label><input id="setting-mapUrl" type="url" placeholder="https://maps.google.com/..."></div>
 <div class="field"><label>Opening / training hours</label><textarea id="setting-hours" rows="4" maxlength="1000" placeholder="Monday–Friday: 4:00 PM–7:00 PM&#10;Saturday: 9:00 AM–5:00 PM"></textarea></div></article>
+<article class="panel" style="padding:16px"><h3>Header editor</h3>
+<div class="field"><label>Logo image URL (HTTPS)</label><input id="setting-headerLogoUrl" type="url" maxlength="1000" placeholder="https://.../kigali-eagles-logo.png"></div>
+<div class="field"><label>Header title</label><input id="setting-headerTitle" maxlength="100"></div>
+<div class="field"><label>Header subtitle</label><input id="setting-headerSubtitle" maxlength="120"></div>
+<div class="field"><label>Header menu links (one per line: Name | URL)</label><textarea id="setting-headerMenuLinks" rows="7" maxlength="2500" placeholder="Home | #home&#10;About | #about&#10;Contact | #contact"></textarea></div>
+<p class="notice">Leave the logo URL blank to show the club name without the eagle sticker. Use HTTPS image links.</p></article>
+<article class="panel" style="padding:16px"><h3>Footer editor</h3>
+<div class="field"><label>Footer club name</label><input id="setting-footerTitle" maxlength="140"></div>
+<div class="field"><label>Footer tagline</label><input id="setting-footerTaglineText" maxlength="180"></div>
+<div class="field"><label>Copyright / footer message</label><input id="setting-footerCopyright" maxlength="220"></div>
+<div class="field"><label>Footer links (one per line: Name | URL)</label><textarea id="setting-footerLinks" rows="6" maxlength="2000" placeholder="Instagram | https://instagram.com/...&#10;Contact | #contact"></textarea></div>
+</article>
 <article class="panel" style="padding:16px"><h3>Fonts & appearance</h3>
 <div class="field"><label>Website font</label><select id="setting-fontFamily"><option value="system">System / clean</option><option value="Arial">Arial</option><option value="Georgia">Georgia</option><option value="Verdana">Verdana</option><option value="Trebuchet MS">Trebuchet MS</option></select></div>
 <div class="field"><label>Base font size (px)</label><input id="setting-fontSize" type="number" min="14" max="20" step="1"></div>
@@ -148,7 +160,7 @@
  const configured=!!(cfg.url&&cfg.anonKey&&window.supabase);
  const $=id=>document.getElementById(id);
  let client=null, profile=null, registrations=[], dashboardLoading=false; const PHOTO_BUCKET='club-gallery'; const CONTENT_KEYS=['home','about','vision','mission'];
- const SITE_SETTING_KEYS=['location','mapUrl','hours','fontFamily','fontSize','topbarTagline','footerTagline','publicEmail','publicPhone','whatsapp','instagram','benefitsTitle','benefitsIntro','benefit1Title','benefit1Body','benefit2Title','benefit2Body','benefit3Title','benefit3Body','registerTitle','registerIntro','registerButton','donateTitle','donateIntro','momoNumber','contactTitle','contactIntro','teamTitle','teamIntro','teamMembers','eventsTitle','eventsIntro','eventsList','aboutEyebrow','benefitsEyebrow','directionTitle','galleryEyebrow','galleryTitle','galleryIntro','registrationFormTitle','donateEyebrow','contactEyebrow','momoTitle','momoBody','equipmentTitle','equipmentBody','partnerTitle','partnerBody','donationNotice','stat1Title','stat1Body','stat2Title','stat2Body','stat3Title','stat3Body','strategyCards'];
+ const SITE_SETTING_KEYS=['location','mapUrl','hours','fontFamily','fontSize','topbarTagline','footerTagline','publicEmail','publicPhone','whatsapp','instagram','benefitsTitle','benefitsIntro','benefit1Title','benefit1Body','benefit2Title','benefit2Body','benefit3Title','benefit3Body','registerTitle','registerIntro','registerButton','donateTitle','donateIntro','momoNumber','contactTitle','contactIntro','teamTitle','teamIntro','teamMembers','eventsTitle','eventsIntro','eventsList','aboutEyebrow','benefitsEyebrow','directionTitle','galleryEyebrow','galleryTitle','galleryIntro','registrationFormTitle','donateEyebrow','contactEyebrow','momoTitle','momoBody','equipmentTitle','equipmentBody','partnerTitle','partnerBody','donationNotice','stat1Title','stat1Body','stat2Title','stat2Body','stat3Title','stat3Body','strategyCards','headerLogoUrl','headerTitle','headerSubtitle','headerMenuLinks','footerTitle','footerTaglineText','footerCopyright','footerLinks'];
  function message(id,text,error=false){const el=$(id);el.textContent=text;el.classList.remove('hidden','error');if(error)el.classList.add('error')}
  function clearMessage(id){$(id).classList.add('hidden')}
  document.querySelectorAll('[data-toggle-password]').forEach(button=>{
