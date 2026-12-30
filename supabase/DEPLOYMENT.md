@@ -19,17 +19,14 @@ supabase secrets set REGISTRATION_WEBHOOK_SECRET="use-a-long-random-secret"
 
 Supabase injects `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` into deployed Edge Functions. Do not put the service role key in website JavaScript.
 
-## Database webhook for new registrations
-In Supabase Dashboard, open **Database → Webhooks → Create a new webhook**:
-- Name: `kigali-eagles-registration-created`
-- Table: `public.registrations`
-- Events: `INSERT` only
-- Type: HTTP Request, POST
-- URL: `https://YOUR_PROJECT_REF.supabase.co/functions/v1/registration-webhook`
-- Header: `x-webhook-secret: THE_SAME_LONG_RANDOM_SECRET`
-- Payload: include the standard record payload (the default Supabase database webhook payload).
+## Database webhooks for admin activity alerts
+In Supabase Dashboard, open **Database → Webhooks → Create a new webhook** and create these webhooks. For each, use HTTP Request, POST, the URL `https://YOUR_PROJECT_REF.supabase.co/functions/v1/registration-webhook`, header `x-webhook-secret: THE_SAME_LONG_RANDOM_SECRET`, and the standard Supabase payload:
+- `kigali-eagles-registration-created`: table `public.registrations`, event `INSERT`.
+- `kigali-eagles-registration-updated`: table `public.registrations`, event `UPDATE`.
+- `kigali-eagles-booking-created`: table `public.court_bookings`, event `INSERT`.
+- `kigali-eagles-booking-updated`: table `public.court_bookings`, event `UPDATE`.
 
-The function creates in-dashboard notifications for active Super Admins and emails them using Resend when configured. Verify your sending domain with Resend first.
+The function creates dashboard notifications for active Super Admins and sends email alerts through Resend when the `RESEND_API_KEY` and `CLUB_FROM_EMAIL` secrets are configured. Verify the sender domain in Resend first. Deploy the updated function after adding these webhooks.
 
 ## Browser configuration
 Edit the root `supabase-config.js` with the project URL and anon/public key. Those two values are intended to be public. Never paste a service-role key there.
