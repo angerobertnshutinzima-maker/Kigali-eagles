@@ -16,22 +16,44 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
   const url = Deno.env.get("SUPABASE_URL");
-  const secretKeysRaw = Deno.env.get("SUPABASE_SECRET_KEYS");
-  let serviceKey: string | undefined;
+  let publishableKey: string | undefined;
+  let secretKey: string | undefined;
   try {
-    const secretKeys = secretKeysRaw ? JSON.parse(secretKeysRaw) : null;
-    serviceKey = secretKeys?.default;
+    const publishableKeys = JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") || "{}");
+    const secretKeys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}");
+    publishableKey = publishableKeys.default;
+    secretKey = secretKeys.default;
   } catch {
-    return json({ error: "Supabase secret keys configuration is invalid" }, 500);
+    return json({ error: "Supabase API keys configuration is invalid" }, 500);
   }
-  if (!url || !serviceKey) return json({ error: "Server is not configured: default Supabase secret key is unavailable" }, 500);
+  if (!url || !publishableKey || !secretKey) {
+    return json({ error: "Server is not configured: default Supabase API keys are unavailable" }, 500);
+  }
 
   const authHeader = req.headers.get("Authorization") || "";
   if (!authHeader.startsWith("Bearer ")) return json({ error: "Sign-in required" }, 401);
-  const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
   const token = authHeader.slice(7);
-  const { data: userData, error: userError } = await admin.auth.getUser(token);
+
+  // Verify the signed-in user with the publishable key and their JWT.
+  const authClient = createClient(url, publishableKey, {
+    auth: { persistSession: false },
+    global: { headers: { Authorization: authHeader } },
+  });
+  const { data: userData, error: userError } = await authClient.auth.getUser();
   if (userError || !userData.user) return json({ error: "Invalid session" }, 401);
+
+  // Use the secret key only as an apikey header; new sb_secret keys are not JWTs.
+  const admin = createClient(url, secretKey, {
+    auth: { persistSession: false },
+    global: {
+      fetch: (input, init = {}) => {
+        const headers = new Headers(init.headers);
+        headers.delete("Authorization");
+        headers.set("apikey", secretKey);
+        return fetch(input, { ...init, headers });
+      },
+    },
+  });
 
   const { data: actor, error: profileError } = await admin
     .from("profiles").select("id,role,active,full_name").eq("id", userData.user.id).single();
