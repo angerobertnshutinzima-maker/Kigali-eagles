@@ -569,6 +569,8 @@
    if(!res.data.length){host.textContent='No notifications yet.';return}
    res.data.forEach(n=>{const item=document.createElement('article');item.style.cssText='padding:13px 0;border-bottom:1px solid #e5e8ed';const h=document.createElement('b');h.textContent=n.title;const p=document.createElement('p');p.textContent=n.body;p.style.margin='5px 0';const small=document.createElement('small');small.className='muted';small.textContent=fmt(n.created_at)+(n.read_at?' • Read':' • New');item.append(h,p,small);host.appendChild(item)});
  }
+ // Keep the admin alert feed fresh while the dashboard is open.
+ setInterval(()=>{if(profile&&client)loadNotifications()},20000);
  $('loginForm').addEventListener('submit',async e=>{e.preventDefault();clearMessage('loginMessage');if(!configured){message('loginMessage','Supabase is not configured yet. Follow supabase/SETUP.md first.',true);return}
  $('loginButton').disabled=true;$('loginButton').textContent='Signing in…';
  const res=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
