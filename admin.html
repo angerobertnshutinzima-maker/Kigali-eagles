@@ -85,8 +85,8 @@
 <div class="field"><label>Footer links (one per line: Name | URL)</label><textarea id="setting-footerLinks" rows="6" maxlength="2000" placeholder="Instagram | https://instagram.com/...&#10;Contact | #contact"></textarea></div>
 </article>
 <article class="panel" style="padding:16px"><h3>Fonts & appearance</h3>
-<div class="field"><label>Website font</label><select id="setting-fontFamily"><option value="system">System / clean</option><option value="Arial">Arial</option><option value="Georgia">Georgia</option><option value="Verdana">Verdana</option><option value="Trebuchet MS">Trebuchet MS</option></select></div>
-<div class="field"><label>Base font size (px)</label><input id="setting-fontSize" type="number" min="14" max="20" step="1"></div>
+<div class="field"><label>Website font</label><select id="setting-fontFamily"><option value="system">System / clean</option><option value="Arial">Arial</option><option value="Roboto">Roboto</option><option value="Verdana">Verdana</option><option value="Tahoma">Tahoma</option><option value="Trebuchet MS">Trebuchet MS</option><option value="Georgia">Georgia</option><option value="Times New Roman">Times New Roman</option></select></div>
+<div class="field"><label>Base font size (px)</label><input id="setting-fontSize" type="number" min="10" max="20" step="1" placeholder="10–20 px"></div>
 <div class="field"><label>Top bar message</label><input id="setting-topbarTagline" maxlength="160"></div>
 <div class="field"><label>Footer tagline</label><input id="setting-footerTagline" maxlength="160"></div></article>
 <article class="panel" style="padding:16px"><h3>Contact details</h3>
@@ -471,7 +471,7 @@
  async function saveSiteSettings(publish){
    if(profile?.role!=='super_admin')return;
    const values={};settingIds.forEach(key=>{const el=$('setting-'+key);if(el)values[key]=el.value.trim()});
-   if(values.fontSize&&(+values.fontSize<14||+values.fontSize>20)){message('siteSettingsMessage','Font size must be between 14 and 20 px.',true);return}
+   if(values.fontSize&&(+values.fontSize<10||+values.fontSize>20)){message('siteSettingsMessage','Font size must be between 10 and 20 px.',true);return}
    for(const key of ['mapUrl','instagram','headerLogoUrl'])if(values[key]&&!values[key].startsWith('https://')){message('siteSettingsMessage','Map, Instagram and logo links must start with https://',true);return}
    const user=(await client.auth.getUser()).data.user;
    const body=JSON.stringify(values);
