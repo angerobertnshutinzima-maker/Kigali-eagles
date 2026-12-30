@@ -82,25 +82,39 @@ Deno.serve(async (req) => {
     }));
     if (notificationRows.length) await admin.from("notifications").insert(notificationRows);
 
+    let email_sent = false;
+    let email_error: string | null = null;
     const resendKey = Deno.env.get("RESEND_API_KEY");
     const from = Deno.env.get("CLUB_FROM_EMAIL");
-    if (resendKey && from) {
-      const decision = status === "approved" ? "approved" : "not approved";
-      await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: { "Authorization": "Bearer " + resendKey, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          from, to: [registration.email],
-          subject: "Kigali Eagles registration update",
-          html: "<p>Hello " + escapeHtml(registration.full_name) + ",</p><p>Your Kigali Eagles Pickleball Club registration has been " + decision + ".</p><p>— Kigali Eagles</p>",
-        }),
-      });
+    if (!resendKey || !from) {
+      email_error = "Email service is not configured. Set RESEND_API_KEY and CLUB_FROM_EMAIL in Supabase Edge Function secrets.";
+    } else {
+      const decision = status === "approved" ? "approved" : "rejected";
+      try {
+        const emailResponse = await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: { "Authorization": "Bearer " + resendKey, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            from, to: [registration.email],
+            subject: "Kigali Eagles registration update",
+            html: "<p>Hello " + escapeHtml(registration.full_name) + ",</p><p>Your Kigali Eagles Pickleball Club registration has been " + decision + ".</p><p>— Kigali Eagles</p>",
+          }),
+        });
+        if (emailResponse.ok) {
+          email_sent = true;
+        } else {
+          const providerMessage = await emailResponse.text();
+          email_error = "Email provider returned HTTP " + emailResponse.status + (providerMessage ? ": " + providerMessage.slice(0, 300) : "");
+        }
+      } catch (emailException) {
+        email_error = emailException instanceof Error ? emailException.message : String(emailException);
+      }
     }
     await admin.from("audit_logs").insert({
       actor_id: actor.id, action: status, entity_type: "registration",
       entity_id: registration.id, details: { review_note: note },
     });
-    return json({ ok: true, registration });
+    return json({ ok: true, registration, email_sent, email_error });
   }
 
   return json({ error: "Unknown action" }, 400);
