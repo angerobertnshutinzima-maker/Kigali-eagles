@@ -450,12 +450,13 @@
    if(error){message('siteSettingsMessage','Settings table is not ready: '+error.message,true);return}
    let values={};try{values=data?.body?JSON.parse(data.body):{}}catch(e){message('siteSettingsMessage','Saved settings could not be read.',true);return}
    settingIds.forEach(key=>{const el=$('setting-'+key);if(el)el.value=values[key]??''});
+   if(values.headerLogoUrl){showHeaderLogoPreview(values.headerLogoUrl,'Current website logo');}
  }
  async function saveSiteSettings(publish){
    if(profile?.role!=='super_admin')return;
    const values={};settingIds.forEach(key=>{const el=$('setting-'+key);if(el)values[key]=el.value.trim()});
    if(values.fontSize&&(+values.fontSize<14||+values.fontSize>20)){message('siteSettingsMessage','Font size must be between 14 and 20 px.',true);return}
-   for(const key of ['mapUrl','instagram'])if(values[key]&&!values[key].startsWith('https://')){message('siteSettingsMessage','Map and Instagram links must start with https://',true);return}
+   for(const key of ['mapUrl','instagram','headerLogoUrl'])if(values[key]&&!values[key].startsWith('https://')){message('siteSettingsMessage','Map, Instagram and logo links must start with https://',true);return}
    const user=(await client.auth.getUser()).data.user;
    const body=JSON.stringify(values);
    const {error}=await client.from('site_content').upsert({slug:'site_settings',title:'Website settings',body,is_published:publish,updated_by:user.id,updated_at:new Date().toISOString()},{onConflict:'slug'});
