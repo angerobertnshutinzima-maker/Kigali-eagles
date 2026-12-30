@@ -68,7 +68,7 @@ html[data-theme="dark"] .about-photo-viewer{box-shadow:0 10px 28px #0008}
 <body>
 <div class="topbar"><div class="container"><span>📍 Kigali, Rwanda</span><span>Play • Connect • Grow</span></div></div>
 <header class="nav"><div class="container navin">
-<a class="brand" id="siteBrand" href="#home"><span class="crest hidden" id="siteLogoMark" aria-hidden="true"></span><img id="siteLogoImage" class="site-logo hidden" alt="Kigali Eagles logo"><span class="brand-copy"><span id="siteBrandTitle">KIGALI EAGLES</span><small id="siteBrandSubtitle">PICKLEBALL CLUB</small></span></a>
+<a class="brand" id="siteBrand" href="#home"><img id="siteLogoImage" class="site-logo hidden" alt="Kigali Eagles logo"><span class="brand-copy"><span id="siteBrandTitle">KIGALI EAGLES</span><small id="siteBrandSubtitle">PICKLEBALL CLUB</small></span></a>
 <nav class="links" id="navlinks"><a href="#home">Home</a><a href="#about">About</a><a href="#benefits">Why Pickleball</a><a href="#gallery">Gallery</a><a href="#register">Register</a><a href="#donate">Donation</a><a href="#contact">Contact</a><a href="https://www.instagram.com/kigali_eagles?avpt=ZWU4cGE1N2FyYXR6" target="_blank" rel="noopener noreferrer">Instagram</a><a href="#booking">Booking</a><a href="/admin-login.html" aria-label="Admin login">Admin</a></nav>
 <label class="theme-control" aria-label="Website colour theme"><span>Theme</span><select id="siteThemeSelect" aria-label="Choose website theme"><option value="default">Default</option><option value="light">Light</option><option value="dark">Dark</option></select></label><a class="btn" href="#register">Join the Eagles</a><button class="menu" onclick="document.getElementById('navlinks').classList.toggle('open')">Menu</button>
 </div></header>
@@ -266,12 +266,12 @@ async function applyPublishedSiteSettings(row){
  setText('.topbar .container span:last-child',v.topbarTagline);
  setText('.topbar .container span:first-child',v.location?'📍 '+v.location:null);
  setText('.footer .footerin small:first-of-type',v.footerTagline);
- const brandTitle=document.getElementById('siteBrandTitle'),brandSubtitle=document.getElementById('siteBrandSubtitle'),logo=document.getElementById('siteLogoImage'),logoMark=document.getElementById('siteLogoMark');
+ const brandTitle=document.getElementById('siteBrandTitle'),brandSubtitle=document.getElementById('siteBrandSubtitle'),logo=document.getElementById('siteLogoImage');
  if(brandTitle&&v.headerTitle)brandTitle.textContent=v.headerTitle;
  if(brandSubtitle&&v.headerSubtitle)brandSubtitle.textContent=v.headerSubtitle;
- if(logo&&logoMark){
-  if(v.headerLogoUrl&&/^https:\/\//i.test(v.headerLogoUrl)){logo.src=v.headerLogoUrl;logo.classList.remove('hidden');logoMark.classList.add('hidden')}
-  else{logo.removeAttribute('src');logo.classList.add('hidden');logoMark.classList.add('hidden')}
+ if(logo){
+  if(v.headerLogoUrl&&/^https:\/\//i.test(v.headerLogoUrl)){logo.src=v.headerLogoUrl;logo.classList.remove('hidden')}
+  else{logo.removeAttribute('src');logo.classList.add('hidden')}
  }
  if(v.headerMenuLinks){
   const nav=document.getElementById('navlinks');
