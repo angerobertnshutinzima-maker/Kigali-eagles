@@ -1,6 +1,6 @@
 // Supabase Edge Function: smart-responder
 // Deploy with: supabase functions deploy smart-responder
-// Required secrets: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY, CLUB_FROM_EMAIL
+// Supabase provides SUPABASE_URL and SUPABASE_SECRET_KEYS; custom secrets: RESEND_API_KEY, CLUB_FROM_EMAIL
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const cors = {
@@ -16,8 +16,15 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
   const url = Deno.env.get("SUPABASE_URL");
-  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!url || !serviceKey) return json({ error: "Server is not configured" }, 500);
+  const secretKeysRaw = Deno.env.get("SUPABASE_SECRET_KEYS");
+  let serviceKey: string | undefined;
+  try {
+    const secretKeys = secretKeysRaw ? JSON.parse(secretKeysRaw) : null;
+    serviceKey = secretKeys?.default;
+  } catch {
+    return json({ error: "Supabase secret keys configuration is invalid" }, 500);
+  }
+  if (!url || !serviceKey) return json({ error: "Server is not configured: default Supabase secret key is unavailable" }, 500);
 
   const authHeader = req.headers.get("Authorization") || "";
   if (!authHeader.startsWith("Bearer ")) return json({ error: "Sign-in required" }, 401);
