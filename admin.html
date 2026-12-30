@@ -255,11 +255,28 @@
    });
  }
  async function review(id,status){
-   if(profile.role!=='super_admin')return;
-   const note=prompt('Optional review note:')||null;
-   const res=await client.functions.invoke('smart-responder',{body:{action:'review_registration',registration_id:id,status,review_note:note}});
-   if(res.error||res.data?.error){message('dashMessage',res.data?.error||res.error?.message||'Review failed',true);return}
-   message('dashMessage','Registration '+status+'.');await loadRegistrations();await loadNotifications();
+   if(profile?.role!=='super_admin')return;
+   const note=prompt('Review note (optional):');
+   if(note===null)return;
+   const buttons=Array.from(document.querySelectorAll('#registrationRows button'));
+   buttons.forEach(b=>b.disabled=true);
+   try{
+     const {data:userData,error:userError}=await client.auth.getUser();
+     if(userError||!userData?.user){message('dashMessage','Your admin session expired. Please sign in again.',true);return}
+     const {data:updated,error}=await client.from('registrations')
+       .update({status,review_note:note.trim()||null,reviewed_by:userData.user.id,reviewed_at:new Date().toISOString()})
+       .eq('id',id).eq('status','pending')
+       .select('id,full_name,status').maybeSingle();
+     if(error){message('dashMessage','Could not '+status+' registration: '+error.message,true);return}
+     if(!updated){message('dashMessage','This registration was already reviewed or no longer exists. Refresh and try again.',true);return}
+     message('dashMessage','Registration successfully '+status+'.');
+     await loadRegistrations();
+     await loadNotifications();
+   }catch(err){
+     message('dashMessage','Review failed: '+(err?.message||String(err)),true);
+   }finally{
+     buttons.forEach(b=>b.disabled=false);
+   }
  }
 
  async function loadGallery(){
