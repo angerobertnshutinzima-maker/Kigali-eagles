@@ -418,6 +418,52 @@
  $("heroDraft").addEventListener("click",()=>saveHero(false));$("heroPublish").addEventListener("click",()=>saveHero(true));$("linksDraft").addEventListener("click",()=>saveLinks(false));$("linksPublish").addEventListener("click",()=>saveLinks(true));
 
  const settingIds=SITE_SETTING_KEYS;
+ const settingsAttachmentGroups=['location','header','footer','appearance','contactDetails','benefits','registration','donation','contactSection','team','events','headings','donationCopy','stats'];
+ const settingsAttachments={};
+ function addSettingsAttachmentControls(){
+   const panels=Array.from(document.querySelectorAll('#siteSettingsTab .grid > article.panel'));
+   panels.forEach((panel,n)=>{
+     const key=settingsAttachmentGroups[n];if(!key)return;
+     panel.dataset.attachmentGroup=key;
+     const wrap=document.createElement('div');wrap.className='field';wrap.style.cssText='margin-top:14px;padding-top:12px;border-top:1px solid var(--line)';
+     const label=document.createElement('label');label.textContent='Attachments for this section (images, videos or documents)';
+     const input=document.createElement('input');input.type='file';input.multiple=true;input.accept='image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt';input.dataset.settingsAttachment=key;
+     const note=document.createElement('small');note.className='muted';note.textContent='Choose files to add to this section. Maximum 50 MB per file. Uploads are saved with the website settings.';
+     const list=document.createElement('div');list.dataset.attachmentList=key;list.className='muted';list.style.cssText='margin-top:7px;overflow-wrap:anywhere';
+     wrap.append(label,input,note,list);panel.append(wrap);
+     input.addEventListener('change',()=>uploadSettingsAttachments(key,input,list));
+   });
+ }
+ async function uploadSettingsAttachments(key,input,list){
+   const files=Array.from(input.files||[]);if(!files.length)return;
+   if(profile?.role!=='super_admin'){message('siteSettingsMessage','Only the Super Admin can upload website attachments.',true);input.value='';return}
+   for(const file of files){
+     if(file.size>50*1024*1024){message('siteSettingsMessage',file.name+' is larger than 50 MB.',true);continue}
+     try{
+       const user=(await client.auth.getUser()).data.user;
+       const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'-');
+       const path=user.id+'/site-settings/'+key+'/'+Date.now()+'-'+safe;
+       const result=await client.storage.from(CONTENT_ATTACHMENT_BUCKET).upload(path,file,{contentType:file.type||'application/octet-stream',upsert:false});
+       if(result.error)throw result.error;
+       const url=client.storage.from(CONTENT_ATTACHMENT_BUCKET).getPublicUrl(path).data.publicUrl;
+       if(!url)throw new Error('Could not create a public file link.');
+       if(!settingsAttachments[key])settingsAttachments[key]=[];
+       settingsAttachments[key].push({name:file.name,url,path,type:file.type||'application/octet-stream'});
+       message('siteSettingsMessage','Uploaded '+file.name+'. Click Publish all settings to display it on the website.');
+     }catch(err){message('siteSettingsMessage','Upload failed: '+(err?.message||String(err)),true)}
+   }
+   input.value='';renderSettingsAttachmentList(key,list);
+ }
+ function renderSettingsAttachmentList(key,list){
+   if(!list)return;list.replaceChildren();
+   (settingsAttachments[key]||[]).forEach((file,n)=>{
+     const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;align-items:center;margin-top:5px';
+     const name=document.createElement('span');name.textContent='📎 '+file.name;name.style.flex='1';
+     const remove=document.createElement('button');remove.type='button';remove.className='btn ghost small';remove.textContent='Remove';
+     remove.addEventListener('click',async()=>{try{if(file.path){const gone=await client.storage.from(CONTENT_ATTACHMENT_BUCKET).remove([file.path]);if(gone.error)throw gone.error}settingsAttachments[key].splice(n,1);renderSettingsAttachmentList(key,list);message('siteSettingsMessage','Attachment removed. Publish settings to update the public website.')}catch(err){message('siteSettingsMessage',err?.message||String(err),true)}});
+     row.append(name,remove);list.append(row);
+   });
+ }
  let headerLogoObjectUrl=null;
  function showHeaderLogoPreview(src,name){
    const wrap=$('headerLogoPreviewWrap');$('headerLogoPreview').src=src;$('headerLogoPreviewName').textContent=name||'Current logo';wrap.classList.remove('hidden');
@@ -467,11 +513,13 @@
    if(error){message('siteSettingsMessage','Settings table is not ready: '+error.message,true);return}
    let values={};try{values=data?.body?JSON.parse(data.body):{}}catch(e){message('siteSettingsMessage','Saved settings could not be read.',true);return}
    settingIds.forEach(key=>{const el=$('setting-'+key);if(el)el.value=values[key]??''});
+   Object.keys(settingsAttachments).forEach(key=>delete settingsAttachments[key]);Object.assign(settingsAttachments,values.siteAttachments||{});document.querySelectorAll('[data-attachment-list]').forEach(el=>renderSettingsAttachmentList(el.dataset.attachmentList,el));
    if(values.headerLogoUrl){showHeaderLogoPreview(values.headerLogoUrl,'Current website logo');}
  }
  async function saveSiteSettings(publish){
    if(profile?.role!=='super_admin')return;
    const values={};settingIds.forEach(key=>{const el=$('setting-'+key);if(el)values[key]=el.value.trim()});
+   values.siteAttachments=settingsAttachments;
    if(values.fontSize&&(+values.fontSize<10||+values.fontSize>20)){message('siteSettingsMessage','Font size must be between 10 and 20 px.',true);return}
    for(const key of ['mapUrl','instagram','headerLogoUrl'])if(values[key]&&!values[key].startsWith('https://')){message('siteSettingsMessage','Map, Instagram and logo links must start with https://',true);return}
    const user=(await client.auth.getUser()).data.user;
@@ -480,6 +528,7 @@
    if(error){message('siteSettingsMessage','Could not save settings: '+error.message,true);return}
    message('siteSettingsMessage',publish?'Website settings published successfully.':'Website settings saved as draft.');
  }
+ addSettingsAttachmentControls();
  $('siteSettingsDraft').addEventListener('click',()=>saveSiteSettings(false));
  $('siteSettingsPublish').addEventListener('click',()=>saveSiteSettings(true));
  async function loadBookings(){
