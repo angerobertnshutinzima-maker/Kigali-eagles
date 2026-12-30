@@ -93,7 +93,7 @@
 <div class="field"><label>Public email</label><input id="setting-publicEmail" type="email" maxlength="180"></div>
 <div class="field"><label>Public phone</label><input id="setting-publicPhone" maxlength="40"></div>
 <div class="field"><label>WhatsApp number (international format)</label><input id="setting-whatsapp" maxlength="20" placeholder="250788551263"></div>
-<div class="field"><label>Instagram URL</label><input id="setting-instagram" type="url" maxlength="300"></div></article>
+<div class="field"><label>Instagram URL</label><input id="setting-instagram" type="url" maxlength="300"></div><div class="field"><label>Facebook Page URL</label><input id="setting-facebook" type="url" maxlength="300" placeholder="https://www.facebook.com/your-page"></div></article>
 <article class="panel" style="padding:16px"><h3>Benefits section</h3>
 <div class="field"><label>Section heading</label><input id="setting-benefitsTitle" maxlength="160"></div>
 <div class="field"><label>Introduction</label><textarea id="setting-benefitsIntro" rows="2" maxlength="1000"></textarea></div>
@@ -161,7 +161,7 @@
  const configured=!!(cfg.url&&cfg.anonKey&&window.supabase);
  const $=id=>document.getElementById(id);
  let client=null, profile=null, registrations=[], dashboardLoading=false; const PHOTO_BUCKET='club-gallery'; const CONTENT_KEYS=['home','about','vision','mission'];
- const SITE_SETTING_KEYS=['location','mapUrl','hours','fontFamily','fontSize','topbarTagline','footerTagline','publicEmail','publicPhone','whatsapp','instagram','benefitsTitle','benefitsIntro','benefit1Title','benefit1Body','benefit2Title','benefit2Body','benefit3Title','benefit3Body','registerTitle','registerIntro','registerButton','donateTitle','donateIntro','momoNumber','contactTitle','contactIntro','teamTitle','teamIntro','teamMembers','eventsTitle','eventsIntro','eventsList','aboutEyebrow','benefitsEyebrow','directionTitle','galleryEyebrow','galleryTitle','galleryIntro','registrationFormTitle','donateEyebrow','contactEyebrow','momoTitle','momoBody','equipmentTitle','equipmentBody','partnerTitle','partnerBody','donationNotice','stat1Title','stat1Body','stat2Title','stat2Body','stat3Title','stat3Body','strategyCards','headerLogoUrl','headerTitle','headerSubtitle','headerMenuLinks','footerTitle','footerTaglineText','footerCopyright','footerLinks'];
+ const SITE_SETTING_KEYS=['location','mapUrl','hours','fontFamily','fontSize','topbarTagline','footerTagline','publicEmail','publicPhone','whatsapp','instagram','facebook','benefitsTitle','benefitsIntro','benefit1Title','benefit1Body','benefit2Title','benefit2Body','benefit3Title','benefit3Body','registerTitle','registerIntro','registerButton','donateTitle','donateIntro','momoNumber','contactTitle','contactIntro','teamTitle','teamIntro','teamMembers','eventsTitle','eventsIntro','eventsList','aboutEyebrow','benefitsEyebrow','directionTitle','galleryEyebrow','galleryTitle','galleryIntro','registrationFormTitle','donateEyebrow','contactEyebrow','momoTitle','momoBody','equipmentTitle','equipmentBody','partnerTitle','partnerBody','donationNotice','stat1Title','stat1Body','stat2Title','stat2Body','stat3Title','stat3Body','strategyCards','headerLogoUrl','headerTitle','headerSubtitle','headerMenuLinks','footerTitle','footerTaglineText','footerCopyright','footerLinks'];
  function message(id,text,error=false){const el=$(id);el.textContent=text;el.classList.remove('hidden','error');if(error)el.classList.add('error')}
  function clearMessage(id){$(id).classList.add('hidden')}
  document.querySelectorAll('[data-toggle-password]').forEach(button=>{
@@ -521,7 +521,7 @@
    const values={};settingIds.forEach(key=>{const el=$('setting-'+key);if(el)values[key]=el.value.trim()});
    values.siteAttachments=settingsAttachments;
    if(values.fontSize&&(+values.fontSize<10||+values.fontSize>20)){message('siteSettingsMessage','Font size must be between 10 and 20 px.',true);return}
-   for(const key of ['mapUrl','instagram','headerLogoUrl'])if(values[key]&&!values[key].startsWith('https://')){message('siteSettingsMessage','Map, Instagram and logo links must start with https://',true);return}
+   for(const key of ['mapUrl','instagram','facebook','headerLogoUrl'])if(values[key]&&!values[key].startsWith('https://')){message('siteSettingsMessage','Map, Instagram and logo links must start with https://',true);return}
    const user=(await client.auth.getUser()).data.user;
    const body=JSON.stringify(values);
    const {error}=await client.from('site_content').upsert({slug:'site_settings',title:'Website settings',body,is_published:publish,updated_by:user.id,updated_at:new Date().toISOString()},{onConflict:'slug'});
