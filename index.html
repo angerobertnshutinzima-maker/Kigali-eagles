@@ -398,4 +398,50 @@ if(supabaseClient){
 </script>
 
 
+
+<script>
+(function(){
+ const groups={
+  home:['home'],
+  about:['about'],
+  team:['team','events'],
+  gallery:['gallery'],
+  register:['register'],
+  booking:['booking'],
+  donate:['donate'],
+  contact:['contact']
+ };
+ const main=document.querySelector('main');
+ if(!main)return;
+ const panels=[...main.querySelectorAll(':scope > section, :scope > .stats')];
+ function show(id,updateHash){
+  const key=groups[id]?id:'home';
+  panels.forEach(panel=>{panel.hidden=!groups[key].includes(panel.id);});
+  if(updateHash&&location.hash!=='#'+key)history.pushState(null,'','#'+key);
+  document.getElementById('navlinks')?.classList.remove('open');
+  window.scrollTo({top:0,behavior:'smooth'});
+  document.querySelectorAll('#navlinks a[href^="#"]').forEach(a=>{
+   a.setAttribute('aria-current',a.getAttribute('href')==='#'+key?'page':'false');
+  });
+ }
+ const mapTarget=href=>{
+  if(!href||href[0]!=='#')return null;
+  const id=href.slice(1);
+  for(const [key,ids] of Object.entries(groups))if(ids.includes(id))return key;
+  return null;
+ };
+ document.addEventListener('click',event=>{
+  const link=event.target.closest('a[href^="#"]');
+  if(!link)return;
+  const target=mapTarget(link.getAttribute('href'));
+  if(!target)return;
+  event.preventDefault();
+  show(target,true);
+ });
+ window.addEventListener('popstate',()=>show(mapTarget(location.hash)||'home',false));
+ const initial=mapTarget(location.hash)||'home';
+ show(initial,false);
+})();
+</script>
+
 </body></html>
