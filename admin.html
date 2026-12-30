@@ -283,12 +283,7 @@
        message('dashMessage','Could not '+status+' registration: '+detail,true);
        return;
      }
-     if(data.email_sent===true){
-       message('dashMessage','Registration '+status+' successfully. Decision email sent to the applicant.');
-     }else{
-       const mailDetail = data?.email_error ? ' Details: '+data.email_error : ' No email error details were returned.';
-       message('dashMessage','Registration '+status+' successfully, but the applicant email was NOT sent.'+mailDetail,true);
-     }
+     message('dashMessage','Registration '+status+' successfully.');
      await loadRegistrations();
      await loadNotifications();
    }catch(err){
