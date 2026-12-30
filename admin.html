@@ -72,7 +72,8 @@
 <div class="field"><label>Google Maps link (optional)</label><input id="setting-mapUrl" type="url" placeholder="https://maps.google.com/..."></div>
 <div class="field"><label>Opening / training hours</label><textarea id="setting-hours" rows="4" maxlength="1000" placeholder="Monday–Friday: 4:00 PM–7:00 PM&#10;Saturday: 9:00 AM–5:00 PM"></textarea></div></article>
 <article class="panel" style="padding:16px"><h3>Header editor</h3>
-<div class="field"><label>Logo image URL (HTTPS)</label><input id="setting-headerLogoUrl" type="url" maxlength="1000" placeholder="https://.../kigali-eagles-logo.png"></div>
+<div class="field"><label>Upload club logo (recommended)</label><input id="headerLogoFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><p class="notice">Choose a logo from your phone or computer. PNG with a transparent background works best. Maximum 8 MB.</p><div id="headerLogoPreviewWrap" class="hidden" style="display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--line);border-radius:9px"><img id="headerLogoPreview" alt="Selected Kigali Eagles logo preview" style="width:76px;height:76px;object-fit:contain;background:#f5f7fa;border-radius:8px"><span id="headerLogoPreviewName" class="muted" style="flex:1;overflow-wrap:anywhere"></span><button class="btn ghost small" id="removeHeaderLogo" type="button">Remove</button></div><button class="btn dark small" id="uploadHeaderLogo" type="button" style="margin-top:9px">Upload logo</button><span id="headerLogoUploadStatus" class="muted" role="status" style="display:block;margin-top:7px"></span></div>
+<div class="field"><label>Or paste logo image URL (HTTPS)</label><input id="setting-headerLogoUrl" type="url" maxlength="1000" placeholder="https://.../kigali-eagles-logo.png"></div>
 <div class="field"><label>Header title</label><input id="setting-headerTitle" maxlength="100"></div>
 <div class="field"><label>Header subtitle</label><input id="setting-headerSubtitle" maxlength="120"></div>
 <div class="field"><label>Header menu links (one per line: Name | URL)</label><textarea id="setting-headerMenuLinks" rows="7" maxlength="2500" placeholder="Home | #home&#10;About | #about&#10;Contact | #contact"></textarea></div>
@@ -405,6 +406,45 @@
  $("heroDraft").addEventListener("click",()=>saveHero(false));$("heroPublish").addEventListener("click",()=>saveHero(true));$("linksDraft").addEventListener("click",()=>saveLinks(false));$("linksPublish").addEventListener("click",()=>saveLinks(true));
 
  const settingIds=SITE_SETTING_KEYS;
+ let headerLogoObjectUrl=null;
+ function showHeaderLogoPreview(src,name){
+   const wrap=$('headerLogoPreviewWrap');$('headerLogoPreview').src=src;$('headerLogoPreviewName').textContent=name||'Current logo';wrap.classList.remove('hidden');
+ }
+ $('headerLogoFile').addEventListener('change',()=>{
+   const file=$('headerLogoFile').files?.[0];$('headerLogoUploadStatus').textContent='';
+   if(headerLogoObjectUrl)URL.revokeObjectURL(headerLogoObjectUrl);
+   headerLogoObjectUrl=null;
+   if(!file){$('headerLogoPreviewWrap').classList.add('hidden');return}
+   if(!['image/png','image/jpeg','image/webp','image/svg+xml'].includes(file.type)||file.size>8*1024*1024){
+     $('headerLogoFile').value='';$('headerLogoPreviewWrap').classList.add('hidden');
+     $('headerLogoUploadStatus').textContent='Choose PNG, JPG, WebP or SVG under 8 MB.';return;
+   }
+   headerLogoObjectUrl=URL.createObjectURL(file);showHeaderLogoPreview(headerLogoObjectUrl,file.name);
+ });
+ $('removeHeaderLogo').addEventListener('click',()=>{
+   $('setting-headerLogoUrl').value='';$('headerLogoFile').value='';$('headerLogoPreviewWrap').classList.add('hidden');
+   if(headerLogoObjectUrl)URL.revokeObjectURL(headerLogoObjectUrl);headerLogoObjectUrl=null;
+   $('headerLogoUploadStatus').textContent='Logo cleared. Publish website settings to remove it from the website.';
+ });
+ $('uploadHeaderLogo').addEventListener('click',async()=>{
+   if(profile?.role!=='super_admin'){message('siteSettingsMessage','Only the Super Admin can change the website logo.',true);return}
+   const file=$('headerLogoFile').files?.[0];if(!file){$('headerLogoUploadStatus').textContent='First choose a logo image.';return}
+   const button=$('uploadHeaderLogo');button.disabled=true;button.textContent='Uploading…';$('headerLogoUploadStatus').textContent='Uploading logo securely…';
+   try{
+     const user=(await client.auth.getUser()).data.user;
+     const ext=({ 'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/svg+xml':'svg' })[file.type];
+     const path=user.id+'/site-logo-'+Date.now()+'.'+ext;
+     const uploaded=await client.storage.from(PHOTO_BUCKET).upload(path,file,{contentType:file.type,upsert:false});
+     if(uploaded.error)throw uploaded.error;
+     const publicUrl=client.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
+     if(!publicUrl)throw new Error('Could not create a public logo link.');
+     $('setting-headerLogoUrl').value=publicUrl;
+     showHeaderLogoPreview(publicUrl,file.name);
+     $('headerLogoUploadStatus').textContent='Logo uploaded. Now click “Publish website settings” below to show it publicly.';
+     $('headerLogoFile').value='';
+   }catch(err){$('headerLogoUploadStatus').textContent='Upload failed: '+(err?.message||String(err));}
+   finally{button.disabled=false;button.textContent='Upload logo';}
+ });
  async function loadSiteSettings(){
    const {data,error}=await client.from('site_content').select('body,is_published').eq('slug','site_settings').maybeSingle();
    if(error){message('siteSettingsMessage','Settings table is not ready: '+error.message,true);return}
