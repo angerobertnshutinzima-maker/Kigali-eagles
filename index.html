@@ -299,10 +299,10 @@ if(supabaseClient){
      }else if((file.type||'').startsWith('image/')){
       const link=document.createElement('a');link.href=file.url;link.target='_blank';link.rel='noopener noreferrer';const img=document.createElement('img');img.src=file.url;img.alt=file.name||'Kigali Eagles attachment';img.loading='lazy';img.style.cssText='width:min(100%,260px);max-height:190px;object-fit:cover;border-radius:8px';link.append(img);host.append(link);
      }else{
-      const link=document.createElement('a');link.href=file.url;link.target='_blank';link.rel='noopener noreferrer';link.download=file.name||'';link.textContent='📎 '+(file.name||'Download attachment');link.className='btn outline';host.append(link);
+      const link=document.createElement('a');link.href=file.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='📎 '+(file.name||'Open attachment');link.className='btn outline';host.append(link);
      }
     });
-    if(item.slug==='vision'){const media=document.getElementById('visionMedia');if(media){host.style.cssText='display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:0 auto 24px;width:100%;order:0';host.querySelectorAll('a').forEach(link=>{link.style.cssText='display:block;width:100%;text-align:center'});host.querySelectorAll('img').forEach(img=>{img.style.cssText='display:block;width:min(100%,760px);height:auto;max-height:420px;object-fit:cover;border-radius:14px;margin:0 auto'});media.append(host);return;}}
+    if(item.slug==='vision'||item.slug==='mission'){const media=document.getElementById('visionMedia');if(media){host.style.cssText='display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:0 auto 24px;width:100%;order:0';host.querySelectorAll('a').forEach(link=>{link.style.cssText='display:block;width:100%;text-align:center'});host.querySelectorAll('img').forEach(img=>{img.style.cssText='display:block;width:min(100%,760px);height:auto;max-height:420px;object-fit:cover;border-radius:14px;margin:0 auto'});media.append(host);return;}}
     if(item.slug==='about'){
      const aboutGrid=document.querySelector('#about .twocol'),photo=aboutGrid?.querySelector('.photo');
      if(aboutGrid&&photo){
