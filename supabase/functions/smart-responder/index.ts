@@ -56,9 +56,19 @@ Deno.serve(async (req) => {
   });
 
   const { data: actor, error: profileError } = await admin
-    .from("profiles").select("id,role,active,full_name").eq("id", userData.user.id).single();
-  if (profileError || !actor?.active || actor.role !== "super_admin") {
-    return json({ error: "Only an active Super Admin can perform this action" }, 403);
+    .from("profiles").select("id,role,active,full_name").eq("id", userData.user.id).maybeSingle();
+  if (profileError || !actor || !actor.active || actor.role !== "super_admin") {
+    return json({
+      error: "Only an active Super Admin can perform this action",
+      diagnostic: {
+        auth_user_id: userData.user.id,
+        auth_email: userData.user.email,
+        profile_found: !!actor,
+        profile_error: profileError?.message ?? null,
+        profile_role: actor?.role ?? null,
+        profile_active: actor?.active ?? null
+      }
+    }, 403);
   }
 
   let body: Record<string, unknown>;
