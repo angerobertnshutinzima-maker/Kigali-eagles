@@ -261,15 +261,24 @@
    const buttons=Array.from(document.querySelectorAll('#registrationRows button'));
    buttons.forEach(b=>b.disabled=true);
    try{
-     const {data:userData,error:userError}=await client.auth.getUser();
-     if(userError||!userData?.user){message('dashMessage','Your admin session expired. Please sign in again.',true);return}
-     const {data:updated,error}=await client.from('registrations')
-       .update({status,review_note:note.trim()||null,reviewed_by:userData.user.id,reviewed_at:new Date().toISOString()})
-       .eq('id',id).eq('status','pending')
-       .select('id,full_name,status').maybeSingle();
-     if(error){message('dashMessage','Could not '+status+' registration: '+error.message,true);return}
-     if(!updated){message('dashMessage','This registration was already reviewed or no longer exists. Refresh and try again.',true);return}
-     message('dashMessage','Registration successfully '+status+'.');
+     const {data,error}=await client.functions.invoke('smart-responder',{
+       body:{action:'review_registration',registration_id:id,status,review_note:note.trim()||null}
+     });
+     if(error){
+       let detail=error.message||'Request failed';
+       try{if(error.context){const body=await error.context.json();if(body?.error)detail=body.error}}catch{}
+       message('dashMessage','Could not '+status+' registration: '+detail,true);
+       return;
+     }
+     if(data?.error||!data?.ok){
+       message('dashMessage','Could not '+status+' registration: '+(data?.error||'Unexpected server response'),true);
+       return;
+     }
+     if(data.email_sent===true){
+       message('dashMessage','Registration '+status+' successfully. Decision email sent to the applicant.');
+     }else{
+       message('dashMessage','Registration '+status+' successfully, but the applicant email was NOT sent. Check Supabase Edge Function secrets: RESEND_API_KEY and CLUB_FROM_EMAIL.',true);
+     }
      await loadRegistrations();
      await loadNotifications();
    }catch(err){
