@@ -140,9 +140,11 @@ html[data-theme="dark"] .about-photo-viewer{box-shadow:0 10px 28px #0008}
 
 </main>
 <footer class="footer"><div class="container footerin"><div><b id="footerBrandTitle">KIGALI EAGLES PICKLEBALL CLUB</b><br><small id="footerBrandTagline">Play • Connect • Grow</small><nav id="footerCustomLinks" class="footer-custom-links" aria-label="Footer links"></nav></div><small id="footerCopyright">© <span id="year"></span> Kigali Eagles. Built for the community.</small></div></footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-config.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="supabase-config.js"></script>
 <script>
+document.addEventListener("DOMContentLoaded",()=>{
+
 document.getElementById('year').textContent=new Date().getFullYear();
 document.querySelectorAll('form[id$="ThoughtsForm"],#thoughtsForm').forEach(thoughtsForm=>{
  const prefix=thoughtsForm.id==='donationThoughtsForm'?'donation':'';
@@ -452,6 +454,8 @@ if(supabaseClient){
   });
  });
 }
+
+});
 </script>
 
 <script>
