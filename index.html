@@ -305,6 +305,12 @@ async function applyPublishedSiteSettings(row){
   const nav=document.getElementById('navlinks');
   if(nav){nav.dataset.customized='true';nav.replaceChildren();v.headerMenuLinks.split(/\r?\n/).forEach(line=>{const parts=line.split('|').map(x=>x.trim());if(!parts[0]||!parts[1])return;const link=document.createElement('a');link.textContent=parts[0];link.href=parts[1];if(/^https:\/\//i.test(parts[1])){link.target='_blank';link.rel='noopener noreferrer'}nav.append(link)})}
  }
+ const thoughtsNav=document.getElementById('navlinks');
+ if(thoughtsNav&&!Array.from(thoughtsNav.querySelectorAll('a')).some(a=>a.getAttribute('href')==='#your-thoughts')){
+  const thoughtsLink=document.createElement('a');thoughtsLink.href='#your-thoughts';thoughtsLink.textContent='Your Thoughts 💬';
+  const contactLink=Array.from(thoughtsNav.querySelectorAll('a')).find(a=>a.getAttribute('href')==='#contact');
+  if(contactLink)thoughtsNav.insertBefore(thoughtsLink,contactLink);else thoughtsNav.append(thoughtsLink);
+ }
  const footerTitle=document.getElementById('footerBrandTitle'),footerTag=document.getElementById('footerBrandTagline'),footerCopy=document.getElementById('footerCopyright'),footerLinks=document.getElementById('footerCustomLinks');
  if(footerTitle&&v.footerTitle)footerTitle.textContent=v.footerTitle;
  if(footerTag&&v.footerTaglineText)footerTag.textContent=v.footerTaglineText;
