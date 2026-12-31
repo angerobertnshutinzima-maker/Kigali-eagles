@@ -340,6 +340,8 @@ async function applyPublishedSiteSettings(row){
  if(logo){
   if(v.headerLogoUrl&&/^https:\/\//i.test(v.headerLogoUrl)){logo.src=v.headerLogoUrl;logo.classList.remove('hidden')}
   else{logo.removeAttribute('src');logo.classList.add('hidden')}
+  const loaderLogo=document.getElementById('eagleLoaderLogo'),loaderFallback=document.getElementById('eagleLoaderFallback');
+  if(loaderLogo&&v.headerLogoUrl&&/^https:\/\//i.test(v.headerLogoUrl)){loaderLogo.src=v.headerLogoUrl;loaderLogo.hidden=false;if(loaderFallback)loaderFallback.hidden=true}
  }
  if(v.headerMenuLinks){
   const nav=document.getElementById('navlinks');
@@ -508,6 +510,19 @@ if(supabaseClient){
 
 <script>
 (function(){
+ const overlay=document.getElementById("eagleLoader"),logo=document.getElementById("siteLogoImage"),loaderLogo=document.getElementById("eagleLoaderLogo"),fallback=document.getElementById("eagleLoaderFallback");
+ let visibleSince=Date.now(),hideTimer=null;
+ function hideLoader(){if(!overlay)return;const wait=Math.max(0,850-(Date.now()-visibleSince));clearTimeout(hideTimer);hideTimer=setTimeout(()=>overlay.classList.add("is-hidden"),wait)}
+ window.showEagleLoader=function(duration=560){if(!overlay)return;clearTimeout(hideTimer);visibleSince=Date.now();overlay.classList.remove("is-hidden");hideTimer=setTimeout(()=>overlay.classList.add("is-hidden"),duration)};
+ function syncLogo(){if(logo&&logo.src&&!logo.classList.contains("hidden")&&loaderLogo){loaderLogo.src=logo.src;loaderLogo.hidden=false;if(fallback)fallback.hidden=true}}
+ if(logo&&window.MutationObserver){new MutationObserver(syncLogo).observe(logo,{attributes:true,attributeFilter:["src","class"]});syncLogo()}
+ if(document.readyState==="complete")hideLoader();else window.addEventListener("load",hideLoader,{once:true});
+ setTimeout(()=>{if(overlay&&!overlay.classList.contains("is-hidden"))overlay.classList.add("is-hidden")},4200);
+})();
+</script>
+
+<script>
+(function(){
  const groups={
   home:['home'],
   about:['about'],
@@ -522,8 +537,11 @@ if(supabaseClient){
  const main=document.querySelector('main');
  if(!main)return;
  const panels=[...main.querySelectorAll(':scope > section, :scope > .stats')];
+ let activeSection=null;
  function show(id,updateHash){
   const key=groups[id]?id:'home';
+  if(activeSection!==null&&activeSection!==key)window.showEagleLoader?.(560);
+  activeSection=key;
   panels.forEach(panel=>{panel.hidden=!groups[key].includes(panel.id);});
   const anchorId=groups[key][0];
   if(updateHash&&location.hash!=='#'+anchorId)history.pushState(null,'','#'+anchorId);
