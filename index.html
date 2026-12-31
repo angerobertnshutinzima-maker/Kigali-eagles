@@ -114,7 +114,7 @@ html[data-theme="dark"] .about-photo-viewer{box-shadow:0 10px 28px #0008}
 <p>We believe every contribution counts. Share your ideas on how we can grow pickleball from the grassroots to the next level.</p>
 <details style="margin-top:8px"><summary style="cursor:pointer;font-weight:800">Read more</summary><p style="margin-top:8px">Have an idea for training, events, membership or the future of pickleball in Rwanda? We would love to hear it. Your message is private and visible only to the club administration.</p></details>
 </div>
-<a class="btn dark" href="#contact">Share your thoughts</a>
+<div style="margin-top:20px"><form class="formbox" id="donationThoughtsForm" style="display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;max-width:100%!important;min-height:300px!important;position:relative!important;z-index:2!important"><div class="field"><label for="donationThoughtName">Your name (optional)</label><input id="donationThoughtName" name="name" maxlength="100" autocomplete="name" placeholder="Your name"></div><div class="field"><label for="donationThoughtContact">Email or phone (optional)</label><input id="donationThoughtContact" name="contact" maxlength="180" autocomplete="email" placeholder="How we can reach you (optional)"></div><div class="field"><label for="donationThoughtMessage">Your comment or thought *</label><textarea id="donationThoughtMessage" name="message" required minlength="5" maxlength="3000" placeholder="Write your comment, idea or suggestion here..."></textarea></div><div class="field"><label>Choose a sticker / emoji</label><div id="donationThoughtStickerTray" style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="smallbtn thought-sticker" data-sticker="😊">😊</button><button type="button" class="smallbtn thought-sticker" data-sticker="❤️">❤️</button><button type="button" class="smallbtn thought-sticker" data-sticker="🏓">🏓</button><button type="button" class="smallbtn thought-sticker" data-sticker="🦅">🦅</button><button type="button" class="smallbtn thought-sticker" data-sticker="👏">👏</button><button type="button" class="smallbtn thought-sticker" data-sticker="🔥">🔥</button><button type="button" class="smallbtn thought-sticker" data-sticker="🙏">🙏</button><button type="button" class="smallbtn thought-sticker" data-sticker="💡">💡</button></div><p class="note">Tap a sticker to add it to your message.</p></div><div class="field"><label for="donationThoughtAttachment">Add an attachment (optional)</label><input id="donationThoughtAttachment" name="attachment" type="file" accept="image/*,.pdf,.doc,.docx" /><p class="note">Images or documents, maximum 10 MB.</p></div><div id="donationThoughtsStatus" class="notice" role="status" aria-live="polite" hidden></div><button class="btn dark" id="donationThoughtsSubmit" type="submit">Send your thoughts</button><p class="note" style="margin-top:12px">Only the club admin team can read submitted thoughts.</p></form></div>
 </div></div></section><section class="section dark" id="contact"><div class="container"><div class="sectionhead"><div class="eyebrow">Get in touch</div><h2>Let's grow the game together.</h2><p>Contact the club about membership, partnerships, events or ways to support pickleball in Rwanda.</p></div><div class="thoughts-layout" style="display:grid;grid-template-columns:minmax(0,0.8fr) minmax(0,1.2fr);gap:32px;align-items:start;margin-top:28px">
 <div class="thoughts-copy" style="min-width:0;padding:12px 8px 12px 0">
 <div class="eyebrow">Your voice matters</div>
@@ -133,17 +133,20 @@ html[data-theme="dark"] .about-photo-viewer{box-shadow:0 10px 28px #0008}
 <script src="supabase-config.js"></script>
 <script>
 document.getElementById('year').textContent=new Date().getFullYear();
-const thoughtsForm=document.getElementById('thoughtsForm');
-if(thoughtsForm){
- document.querySelectorAll('.thought-sticker').forEach(sticker=>sticker.addEventListener('click',()=>{const box=document.getElementById('thoughtMessage');const mark=sticker.dataset.sticker||'';const start=box.selectionStart??box.value.length;const end=box.selectionEnd??box.value.length;box.value=box.value.slice(0,start)+mark+box.value.slice(end);box.focus();box.selectionStart=box.selectionEnd=start+mark.length;}));
+document.querySelectorAll('form[id$="ThoughtsForm"],#thoughtsForm').forEach(thoughtsForm=>{
+ const prefix=thoughtsForm.id==='donationThoughtsForm'?'donation':'';
+ const field=id=>document.getElementById(prefix?prefix+id.charAt(0).toUpperCase()+id.slice(1):id);
+ thoughtsForm.querySelectorAll('.thought-sticker').forEach(sticker=>sticker.addEventListener('click',()=>{
+  const box=field('thoughtMessage');const mark=sticker.dataset.sticker||'';
+  const start=box.selectionStart??box.value.length;const end=box.selectionEnd??box.value.length;
+  box.value=box.value.slice(0,start)+mark+box.value.slice(end);box.focus();box.selectionStart=box.selectionEnd=start+mark.length;
+ }));
  thoughtsForm.addEventListener('submit',async e=>{
   e.preventDefault();
-  const status=document.getElementById('thoughtsStatus'),button=document.getElementById('thoughtsSubmit');
+  const status=field('thoughtsStatus'),button=field('thoughtsSubmit');
   const show=(msg,bad=false)=>{status.hidden=false;status.textContent=msg;status.style.background=bad?'#fdeaea':'#fff7e6';status.style.color=bad?'#8a2424':'#6b4b12'};
-  const name=document.getElementById('thoughtName').value.trim();
-  const contact=document.getElementById('thoughtContact').value.trim();
-  const body=document.getElementById('thoughtMessage').value.trim();
-  const attachment=document.getElementById('thoughtAttachment').files[0]||null;
+  const name=field('thoughtName').value.trim(),contact=field('thoughtContact').value.trim(),body=field('thoughtMessage').value.trim();
+  const attachment=field('thoughtAttachment').files[0]||null;
   if(attachment&&attachment.size>10*1024*1024){show('Attachment must be 10 MB or smaller.',true);return}
   if(body.length<5){show('Please write a little more about your idea.',true);return}
   if(!supabaseClient){show('The suggestion form is temporarily unavailable. Please try again later.',true);return}
@@ -157,7 +160,7 @@ if(thoughtsForm){
   }catch(err){show('Your thought could not be sent right now. Please try again later.',true);console.error('Thought submission failed',err)}
   finally{button.disabled=false;button.textContent='Send your thoughts'}
  });
-}
+});
 
 const cfg=window.KIGALI_EAGLES_SUPABASE||{};
 const supabaseReady=!!(cfg.url&&cfg.anonKey&&window.supabase);
