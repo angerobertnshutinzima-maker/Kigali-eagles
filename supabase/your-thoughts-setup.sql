@@ -60,3 +60,42 @@ with check (
       and p.active = true
   )
 );
+
+
+-- Optional private attachments for Your Thoughts submissions
+alter table public.club_thoughts
+  add column if not exists attachment_path text,
+  add column if not exists attachment_name text;
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'club-thought-attachments',
+  'club-thought-attachments',
+  false,
+  10485760,
+  array['image/jpeg','image/png','image/webp','image/gif','application/pdf','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document']
+)
+on conflict (id) do update set
+  public = false,
+  file_size_limit = 10485760,
+  allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "Visitors can upload thought attachments" on storage.objects;
+create policy "Visitors can upload thought attachments"
+on storage.objects for insert
+to anon, authenticated
+with check (bucket_id = 'club-thought-attachments');
+
+drop policy if exists "Only active super admins can read thought attachments" on storage.objects;
+create policy "Only active super admins can read thought attachments"
+on storage.objects for select
+to authenticated
+using (
+  bucket_id = 'club-thought-attachments'
+  and exists (
+    select 1 from public.profiles p
+    where p.id = auth.uid()
+      and p.role = 'super_admin'
+      and p.active = true
+  )
+);
