@@ -29,10 +29,10 @@
 <div id="dashMessage" class="message hidden" role="status"></div>
 <div class="grid"><div class="stat"><span class="muted">Total registrations</span><strong id="totalCount">0</strong></div><div class="stat"><span class="muted">Pending review</span><strong id="pendingCount">0</strong></div><div class="stat"><span class="muted">Approved</span><strong id="approvedCount">0</strong></div></div>
 <div class="panel">
-<div class="tabs"><button class="tab active" data-tab="registrations">Registrations</button><button class="tab" data-tab="bookings" id="bookingTabButton">Court bookings</button><button class="tab" data-tab="notifications">Notifications</button><button class="tab" data-tab="gallery" id="galleryTabButton">Photo gallery</button><button class="tab" data-tab="content" id="contentTabButton">Website content</button><button class="tab" data-tab="design" id="designTabButton">Cover & links</button><button class="tab" data-tab="access">Roles & access</button><button class="tab" data-tab="password">Change password</button><button class="tab" data-tab="siteSettings" id="siteSettingsTabButton">All site settings</button></div>
+<div class="tabs"><button class="tab active" data-tab="registrations">Registrations</button><button class="tab" data-tab="bookings" id="bookingTabButton">Court bookings</button><button class="tab" data-tab="notifications">Notifications</button><button class="tab" data-tab="thoughts" id="thoughtsTabButton">Your Thoughts <span id="thoughtsUnreadCount" class="pill">0</span></button><button class="tab" data-tab="gallery" id="galleryTabButton">Photo gallery</button><button class="tab" data-tab="content" id="contentTabButton">Website content</button><button class="tab" data-tab="design" id="designTabButton">Cover & links</button><button class="tab" data-tab="access">Roles & access</button><button class="tab" data-tab="password">Change password</button><button class="tab" data-tab="siteSettings" id="siteSettingsTabButton">All site settings</button></div>
 <section id="registrationsTab"><div class="row"><h2>Membership applications</h2><button class="btn ghost small" id="refreshButton">Refresh</button></div><div class="tablewrap"><table><thead><tr><th>Member</th><th>Contact</th><th>Experience</th><th>Submitted</th><th>Status</th><th>Decision</th></tr></thead><tbody id="registrationRows"><tr><td colspan="6">Loading…</td></tr></tbody></table></div></section>
 <section id="bookingsTab" class="hidden"><div class="row"><div><h2>Court bookings</h2><p class="muted">Verify the MTN MoMo transaction before confirming the requested court time.</p></div><button class="btn ghost small" id="bookingRefreshButton">Refresh bookings</button></div><div id="bookingAdminMessage" class="message hidden" role="status"></div><div class="tablewrap"><table><thead><tr><th>Customer / member</th><th>Date & time (Kigali)</th><th>Duration</th><th>Amount</th><th>MTN transaction ID</th><th>Status</th><th>Decision</th></tr></thead><tbody id="bookingRows"><tr><td colspan="7">Loading…</td></tr></tbody></table></div></section>
-<section id="notificationsTab" class="hidden"><h2>Dashboard notifications</h2><div id="notificationRows" class="muted">Loading…</div></section>
+<section id="notificationsTab" class="hidden"><h2>Dashboard notifications</h2><div id="notificationRows" class="muted">Loading…</div></section><section id="thoughtsTab" class="hidden"><div class="row"><div><h2>Your Thoughts 💬</h2><p class="muted">Private suggestions sent from the public website. Only Super Admin can view these messages.</p></div><button class="btn ghost small" id="thoughtsRefreshButton" type="button">Refresh thoughts</button></div><div id="thoughtsAdminMessage" class="message hidden" role="status"></div><div id="thoughtsRows"><div class="empty">Loading thoughts…</div></div></section>
 <section id="galleryTab" class="hidden">
 <div class="row"><div><h2>Team photo gallery</h2><p class="muted">Upload photos as drafts. Publish the photos you want to feature: published photos automatically rotate in the Home Page slideshow every 5 seconds and also appear in the gallery. Unpublish a photo to remove it from both places.</p></div><button class="btn ghost small" id="galleryRefresh">Refresh</button></div>
 <div id="galleryMessage" class="message hidden" role="status"></div>
@@ -226,6 +226,8 @@
       $('galleryTabButton').classList.toggle('hidden',profile.role!=='super_admin');
       $('contentTabButton').classList.toggle('hidden',profile.role!=='super_admin');$('designTabButton').classList.toggle('hidden',profile.role!=='super_admin');$('siteSettingsTabButton').classList.toggle('hidden',profile.role!=='super_admin');$('bookingTabButton').classList.toggle('hidden',profile.role!=='super_admin');
       await Promise.all([loadRegistrations(),loadNotifications(),loadBookings()]);
+      if(profile.role==='super_admin')await loadThoughts();
+      $('thoughtsTabButton').classList.toggle('hidden',profile.role!=='super_admin');
       if(profile.role==='super_admin')await Promise.all([loadGallery(),loadSiteContent(),loadDesign(),loadSiteSettings()]);
       document.querySelectorAll('[data-tab="registrations"]').forEach(b=>b.classList.toggle('hidden',!['super_admin','manager','finance','viewer'].includes(profile.role)));
     }catch(error){
@@ -600,8 +602,29 @@
    if(!res.data.length){host.textContent='No notifications yet.';return}
    res.data.forEach(n=>{const item=document.createElement('article');item.style.cssText='padding:13px 0;border-bottom:1px solid #e5e8ed';const h=document.createElement('b');h.textContent=n.title;const p=document.createElement('p');p.textContent=n.body;p.style.margin='5px 0';const small=document.createElement('small');small.className='muted';small.textContent=fmt(n.created_at)+(n.read_at?' • Read':' • New');item.append(h,p,small);host.appendChild(item)});
  }
+ async function loadThoughts(){
+   const host=$('thoughtsRows');if(!host||profile?.role!=='super_admin')return;
+   host.innerHTML='<div class="empty">Loading thoughts…</div>';
+   const res=await client.from('club_thoughts').select('id,sender_name,sender_contact,message,created_at,is_read').order('created_at',{ascending:false}).limit(200);
+   if(res.error){host.textContent='Could not load thoughts. Run supabase/your-thoughts-setup.sql in Supabase SQL Editor. '+res.error.message;message('thoughtsAdminMessage','Thoughts table or access policy is not ready.',true);return}
+   const rows=res.data||[],unread=rows.filter(x=>!x.is_read).length;
+   $('thoughtsUnreadCount').textContent=String(unread);host.replaceChildren();
+   if(!rows.length){host.innerHTML='<div class="empty">No thoughts have been submitted yet.</div>';return}
+   rows.forEach(t=>{
+     const item=document.createElement('article');item.style.cssText='padding:16px 0;border-bottom:1px solid var(--line)';
+     const top=document.createElement('div');top.className='row';
+     const title=document.createElement('strong');title.textContent=t.sender_name||'Anonymous visitor';
+     const pill=document.createElement('span');pill.className='pill '+(t.is_read?'approved':'');pill.textContent=t.is_read?'Read':'New';top.append(title,pill);
+     const msg=document.createElement('p');msg.textContent=t.message;msg.style.cssText='white-space:pre-wrap;margin:10px 0';
+     const meta=document.createElement('small');meta.className='muted';meta.textContent=fmt(t.created_at)+(t.sender_contact?' • Contact: '+t.sender_contact:'');
+     item.append(top,msg,meta);
+     if(!t.is_read){const b=document.createElement('button');b.type='button';b.className='btn ghost small';b.style.marginLeft='10px';b.textContent='Mark as read';b.addEventListener('click',async()=>{b.disabled=true;const {error}=await client.from('club_thoughts').update({is_read:true}).eq('id',t.id);if(error){b.disabled=false;message('thoughtsAdminMessage','Could not mark as read: '+error.message,true);return}await loadThoughts()});meta.appendChild(b)}
+     host.appendChild(item);
+   });
+ }
+ $('thoughtsRefreshButton').addEventListener('click',loadThoughts);
  // Keep the admin alert feed fresh while the dashboard is open.
- setInterval(()=>{if(profile&&client)loadNotifications()},20000);
+ setInterval(()=>{if(profile&&client){loadNotifications();if(profile.role==='super_admin')loadThoughts()}},20000);
  $('loginForm').addEventListener('submit',async e=>{e.preventDefault();clearMessage('loginMessage');if(!configured){message('loginMessage','Supabase is not configured yet. Follow supabase/SETUP.md first.',true);return}
  $('loginButton').disabled=true;$('loginButton').textContent='Signing in…';
  const res=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
@@ -663,7 +686,7 @@
  });
  $('logoutButton').addEventListener('click',async()=>{await client.auth.signOut();profile=null;showLogin()});
  $('refreshButton').addEventListener('click',()=>{loadRegistrations();loadNotifications()});
- document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['registrations','bookings','notifications','gallery','content','design','access','password','siteSettings'].forEach(x=>$(x+'Tab').classList.toggle('hidden',x!==b.dataset.tab))}));
+ document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['registrations','bookings','notifications','thoughts','gallery','content','design','access','password','siteSettings'].forEach(x=>$(x+'Tab').classList.toggle('hidden',x!==b.dataset.tab))}));
  if(configured){
    client=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
    client.auth.onAuthStateChange((event,session)=>{
