@@ -281,21 +281,34 @@ document.getElementById('regForm').addEventListener('submit',async e=>{
  e.target.reset();msg.textContent='Thank you! Your registration has been received and is pending review by the club Super Admin.';
 });
 
-let homePhotoTimer=null,homePhotoIndex=0,homePhotoItems=[];
-function showHomePhoto(index){
+let homePhotoTimer=null,homePhotoIndex=0,homePhotoItems=[],homePhotoRequest=0,homePhotoCache=new Map();
+function preloadHomePhoto(index){
  if(!homePhotoItems.length)return;
- homePhotoIndex=(index+homePhotoItems.length)%homePhotoItems.length;
- const photo=homePhotoItems[homePhotoIndex],bg=document.getElementById('heroMedia');
- if(!bg)return;
- bg.className='hero-media';
- bg.innerHTML='';
- const img=document.createElement('img');
- img.src=photo.url;img.alt=photo.title||'Kigali Eagles club photo';img.loading=homePhotoIndex===0?'eager':'lazy';img.decoding='async';if(homePhotoIndex===0)img.fetchPriority='high';
- bg.appendChild(img);
+ const photo=homePhotoItems[(index+homePhotoItems.length)%homePhotoItems.length];
+ if(!photo?.url||homePhotoCache.has(photo.url))return;
+ const image=new Image();image.decoding='async';image.src=photo.url;
+ homePhotoCache.set(photo.url,image);
+ if(image.decode)image.decode().catch(()=>{});
+}
+async function showHomePhoto(index){
+ if(!homePhotoItems.length)return;
+ const target=(index+homePhotoItems.length)%homePhotoItems.length;
+ const photo=homePhotoItems[target],bg=document.getElementById('heroMedia');
+ if(!bg||!photo?.url)return;
+ const request=++homePhotoRequest;
+ let img=homePhotoCache.get(photo.url);
+ if(!img){img=new Image();img.decoding='async';img.fetchPriority='high';img.src=photo.url;homePhotoCache.set(photo.url,img)}
+ try{if(img.decode)await img.decode();else if(!img.complete)await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject})}catch(e){if(!img.complete||!img.naturalWidth)return}
+ if(request!==homePhotoRequest)return;
+ homePhotoIndex=target;
+ const display=document.createElement('img');display.src=photo.url;display.alt=photo.title||'Kigali Eagles club photo';display.loading='eager';display.decoding='async';display.style.cssText='opacity:0;transition:opacity .35s ease';
+ bg.className='hero-media';bg.appendChild(display);
+ requestAnimationFrame(()=>{display.style.opacity='.58';[...bg.querySelectorAll('img,video')].filter(node=>node!==display).forEach(node=>node.remove())});
  const caption=document.getElementById('heroPhotoCaption');
  if(caption)caption.textContent=photo.caption||photo.title||'Kigali Eagles Pickleball Club';
  const controls=document.getElementById('heroSlideControls');
  if(controls)controls.hidden=homePhotoItems.length<2;
+ preloadHomePhoto(target+1);
 }
 function startHomePhotoSlideshow(photos){
  homePhotoItems=photos;
