@@ -72,11 +72,39 @@ html[data-theme="dark"] .about-photo-viewer{box-shadow:0 10px 28px #0008}
 @media(prefers-color-scheme:dark){html[data-theme="default"]{color-scheme:dark;--cream:#101c2c;--ink:#edf2f8;--muted:#b3c0d0;--white:#15253a;--line:#314258}html[data-theme="default"] body{background:#0b1625;color:var(--ink)}html[data-theme="default"] .section{background:#0b1625;color:var(--ink)}html[data-theme="default"] .section.soft{background:#111f31}html[data-theme="default"] .section.dark{background:#071222;color:#f5f7fb}html[data-theme="default"] .card,html[data-theme="default"] .gallery-card,html[data-theme="default"] .formbox,html[data-theme="default"] .adminbox,html[data-theme="default"] .login{background:#17283d;color:#edf2f8;border-color:#34475e}html[data-theme="default"] .gallery-card p,html[data-theme="default"] .card p,html[data-theme="default"] .copy p,html[data-theme="default"] .sectionhead p,html[data-theme="default"] #register p,html[data-theme="default"] #booking p{color:#b8c5d5}html[data-theme="default"] .field input,html[data-theme="default"] .field select,html[data-theme="default"] .field textarea,html[data-theme="default"] .tab,html[data-theme="default"] .smallbtn{background:#0d1b2c;color:#edf2f8;border-color:#42556c}html[data-theme="default"] .admin{background:#0b1625}html[data-theme="default"] th,html[data-theme="default"] td{border-color:#34475e;color:#dce5f0}html[data-theme="default"] .notice{background:#3a2e19;border-color:#705b30;color:#f5dfad}html[data-theme="default"] .pill{background:#4a3b1e;color:#f5d98f}html[data-theme="default"] .tab.active{background:#d7ad54;color:#081b35}html[data-theme="default"] .footer{background:#040c17}html[data-theme="default"] .topbar{background:#030a13}}
 .donation-contact-icons{display:flex;align-items:center;justify-content:center;gap:18px;margin:20px 0 8px}.donation-contact-icon{width:54px;height:54px;border:1px solid #e3e7ed;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#fff;transition:transform .2s,box-shadow .2s}.donation-contact-icon:hover{transform:translateY(-3px);box-shadow:0 5px 15px #071a3520}.donation-contact-icon svg{width:27px;height:27px;fill:currentColor;display:block}.donation-contact-icon:nth-child(1){color:#ea4335}.donation-contact-icon:nth-child(2){color:#25d366}.donation-contact-icon:nth-child(3){color:#2563eb}.event-email-link{display:inline-block;margin-top:7px;color:var(--navy);font-weight:800;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:4px;overflow-wrap:anywhere}.event-email-link:hover{color:#9a7026}
 @media(max-width:800px){.thoughts-layout{grid-template-columns:1fr!important;gap:18px!important}.thoughts-copy{padding:0!important}}
+
+/* Kigali Eagles page loading screen — isolated from the existing site styles */
+#eaglesPageLoader{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at center,#15365d 0%,#081b35 58%,#041020 100%);color:#fff;opacity:1;visibility:visible;transition:opacity .48s ease,visibility .48s ease}
+#eaglesPageLoader.is-done{opacity:0;visibility:hidden;pointer-events:none}
+#eaglesPageLoader .loader-inner{width:min(340px,86vw);text-align:center}
+#eaglesPageLoader .loader-emblem{width:148px;height:148px;margin:0 auto 25px;position:relative;display:grid;place-items:center}
+#eaglesPageLoader .loader-ring{position:absolute;inset:3px;border:2px solid rgba(215,173,84,.28);border-top-color:#e8c36f;border-right-color:#e8c36f;border-radius:50%;animation:eaglesLoaderSpin 1.55s linear infinite;box-shadow:0 0 22px rgba(215,173,84,.12)}
+#eaglesPageLoader .loader-ring:after{content:"";position:absolute;inset:10px;border:1px dashed rgba(255,255,255,.3);border-radius:50%;animation:eaglesLoaderSpin 8s linear infinite reverse}
+#eaglesPageLoader .loader-logo-wrap{width:108px;height:108px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:#fff;border:3px solid #d7ad54;box-shadow:0 0 28px rgba(215,173,84,.22)}
+#eaglesPageLoader .loader-logo{width:100%;height:100%;object-fit:contain;display:none}
+#eaglesPageLoader .loader-brand{font-size:13px;line-height:1.25;letter-spacing:.09em;font-weight:900;color:#102b4e;padding:12px}
+#eaglesPageLoader .loader-ball{position:absolute;left:50%;top:50%;width:17px;height:17px;margin:-8.5px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0 10%,#f4e9b0 11% 23%,#d7ad54 24% 100%);border:1px solid #fff2a8;box-shadow:0 0 13px #e8c36f;animation:eaglesLoaderOrbit 2.25s linear infinite}
+#eaglesPageLoader .loader-name{font-size:14px;font-weight:850;letter-spacing:.16em;color:#f2d58f}
+#eaglesPageLoader .loader-subtitle{margin-top:5px;color:#c8d4e3;font-size:11px;letter-spacing:.22em}
+#eaglesPageLoader .loader-track{height:5px;margin:23px auto 9px;max-width:270px;background:#ffffff25;border-radius:20px;overflow:hidden}
+#eaglesPageLoader .loader-fill{height:100%;width:0;background:linear-gradient(90deg,#a87928,#f2d58f,#d7ad54);border-radius:20px;box-shadow:0 0 12px #d7ad5480;transition:width .22s ease}
+#eaglesPageLoader .loader-percent{font-size:12px;font-weight:800;letter-spacing:.08em;color:#fff;font-variant-numeric:tabular-nums}
+@keyframes eaglesLoaderSpin{to{transform:rotate(360deg)}}
+@keyframes eaglesLoaderOrbit{to{transform:rotate(360deg) translateX(77px) rotate(-360deg)}}
+@media(prefers-reduced-motion:reduce){#eaglesPageLoader .loader-ring,#eaglesPageLoader .loader-ring:after,#eaglesPageLoader .loader-ball{animation:none}#eaglesPageLoader,#eaglesPageLoader .loader-fill{transition:none}}
 </style>
 
 
 </head>
 <body>
+<div id="eaglesPageLoader" role="status" aria-live="polite" aria-label="Loading Kigali Eagles Pickleball Club">
+ <div class="loader-inner">
+  <div class="loader-emblem"><div class="loader-ring"></div><div class="loader-logo-wrap"><img class="loader-logo" alt="Kigali Eagles Pickleball Club logo"><div class="loader-brand">KIGALI<br>EAGLES<br>PICKLEBALL CLUB</div></div><span class="loader-ball" aria-hidden="true"></span></div>
+  <div class="loader-name">KIGALI EAGLES</div><div class="loader-subtitle">PICKLEBALL CLUB</div>
+  <div class="loader-track"><div class="loader-fill" id="eaglesLoaderFill"></div></div><div class="loader-percent" id="eaglesLoaderPercent">0%</div>
+ </div>
+</div>
+
 <div class="topbar"><div class="container"><span>📍 Kigali, Rwanda</span><span>Play • Connect • Grow</span></div></div>
 <header class="nav"><div class="container navin">
 <a class="brand" id="siteBrand" href="#home"><img id="siteLogoImage" class="site-logo hidden" alt="Kigali Eagles logo"><span class="brand-copy"><span id="siteBrandTitle">KIGALI EAGLES</span><small id="siteBrandSubtitle">PICKLEBALL CLUB</small></span></a>
@@ -549,4 +577,24 @@ if(supabaseClient){
 })();
 </script>
 
+
+<script>
+(function(){
+ const screen=document.getElementById('eaglesPageLoader');
+ const fill=document.getElementById('eaglesLoaderFill');
+ const percent=document.getElementById('eaglesLoaderPercent');
+ if(!screen||!fill||!percent)return;
+ let progress=0,finished=false;
+ const setProgress=value=>{progress=Math.max(progress,Math.min(100,value));fill.style.width=progress+'%';percent.textContent=Math.round(progress)+'%';};
+ const step=setInterval(()=>{if(finished){clearInterval(step);return;}setProgress(progress<55?progress+5:progress<82?progress+2:progress<92?progress+.35:progress);},115);
+ const logo=document.getElementById('siteLogoImage');
+ const loaderLogo=screen.querySelector('.loader-logo');
+ const brand=screen.querySelector('.loader-brand');
+ function syncLogo(){if(!logo||!logo.getAttribute('src'))return;loaderLogo.src=logo.currentSrc||logo.src;loaderLogo.style.display='block';brand.style.display='none';}
+ if(logo){syncLogo();new MutationObserver(syncLogo).observe(logo,{attributes:true,attributeFilter:['src','class']});}
+ function finish(){if(finished)return;finished=true;clearInterval(step);setProgress(100);setTimeout(()=>{screen.classList.add('is-done');setTimeout(()=>screen.remove(),550);},420);}
+ if(document.readyState==='complete')setTimeout(finish,250);else window.addEventListener('load',()=>setTimeout(finish,250),{once:true});
+ setTimeout(finish,12000);
+})();
+</script>
 </body></html>
