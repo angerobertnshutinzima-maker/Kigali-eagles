@@ -529,12 +529,27 @@ if(supabaseClient){
  const key='kigali-eagles-theme',imageKey='kigali-eagles-custom-theme-image';
  const select=document.getElementById('siteThemeSelect');
  const valid=['default','light','dark','custom'];
- const picker=document.createElement('input');picker.type='file';picker.accept='image/*';picker.hidden=true;picker.setAttribute('aria-label','Choose custom theme photo');document.body.appendChild(picker);
+ const picker=document.createElement('input');picker.type='file';picker.accept='image/*';picker.hidden=true;picker.setAttribute('aria-label','Choose custom theme photo from device');document.body.appendChild(picker);
+ function chooseCustomPhoto(){
+  if(select)select.value='default';
+  const overlay=document.createElement('div');
+  overlay.style.cssText='position:fixed;inset:0;z-index:99999;background:#061326cc;display:grid;place-items:center;padding:20px';
+  const panel=document.createElement('div');
+  panel.style.cssText='width:min(100%,340px);background:#fff;color:#172337;border-radius:14px;padding:22px;box-shadow:0 18px 55px #0008;text-align:center';
+  const heading=document.createElement('h3');heading.textContent='Choose custom photo';heading.style.cssText='margin:0 0 8px;font-size:19px';
+  const note=document.createElement('p');note.textContent='Where would you like to get your background photo?';note.style.cssText='margin:0 0 18px;font-size:14px;color:#536174';
+  const buttons=document.createElement('div');buttons.style.cssText='display:grid;gap:10px';
+  const makeButton=(label,action,primary)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='border:0;border-radius:8px;padding:13px 16px;font-weight:700;font-size:15px;cursor:pointer;background:'+(primary?'#d7ad54':'#e9eef5')+';color:#172337';b.addEventListener('click',()=>{overlay.remove();action()});return b};
+  buttons.append(makeButton('Browse the internet',()=>{window.open('https://www.google.com/search?tbm=isch&q=beautiful+nature+background+wallpaper','_blank','noopener')},true));
+  buttons.append(makeButton('Choose from device files',()=>picker.click(),false));
+  buttons.append(makeButton('Cancel',()=>{},false));
+  panel.append(heading,note,buttons);overlay.append(panel);overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove()});document.body.append(overlay);
+ }
  function applyTheme(value){
   const theme=valid.includes(value)?value:'default';
   if(theme==='custom'){
    let photo='';try{photo=localStorage.getItem(imageKey)||''}catch(e){}
-   if(!photo){if(select)select.value='default';picker.click();return}
+   if(!photo){chooseCustomPhoto();return}
    document.documentElement.style.setProperty('--custom-theme-image','url("'+photo+'")');
   }else document.documentElement.style.removeProperty('--custom-theme-image');
   document.documentElement.setAttribute('data-theme',theme);
