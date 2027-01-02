@@ -599,7 +599,7 @@ if(supabaseClient){
   const anchorId=groups[key][0];
   if(updateHash&&location.hash!=='#'+anchorId)history.pushState(null,'','#'+anchorId);
   document.getElementById('navlinks')?.classList.remove('open');
-  if(key==='thoughts'){document.getElementById('thoughts')?.scrollIntoView({behavior:'smooth',block:'start'});}else{window.scrollTo({top:0,behavior:'smooth'});}
+  if(key==='thoughts'){document.getElementById('thoughts')?.scrollIntoView({behavior:'auto',block:'start'});}else{window.scrollTo(0,0);}
   document.querySelectorAll('#navlinks a[href^="#"]').forEach(a=>{
    a.setAttribute('aria-current',a.getAttribute('href')===(key==='thoughts'?'#thoughts':'#'+anchorId)?'page':'false');
   });
