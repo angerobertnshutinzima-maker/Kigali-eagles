@@ -372,7 +372,7 @@ async function applyPublishedSiteSettings(row){
  if(brandTitle&&v.headerTitle)brandTitle.textContent=v.headerTitle;
  if(brandSubtitle&&v.headerSubtitle)brandSubtitle.textContent=v.headerSubtitle;
  if(logo){
-  if(v.headerLogoUrl&&/^https:\/\//i.test(v.headerLogoUrl)){logo.src=v.headerLogoUrl;logo.classList.remove('hidden')}
+  if(v.headerLogoUrl&&/^https:\/\//i.test(v.headerLogoUrl)){logo.src=v.headerLogoUrl;logo.classList.remove('hidden');const loaderLogo=document.getElementById('keLoaderLogo');if(loaderLogo)loaderLogo.src=v.headerLogoUrl}
   else{logo.removeAttribute('src');logo.classList.add('hidden')}
  }
  const footerLogo=document.getElementById('footerLogoImage');
