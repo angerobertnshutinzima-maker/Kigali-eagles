@@ -76,7 +76,7 @@ html[data-theme="dark"] .about-photo-viewer{box-shadow:0 10px 28px #0008}
 
 
 /* Kigali Eagles branded loading screen */
-#eaglesLoader{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,#17365c 0,#081b35 48%,#040d1b 100%);color:#fff;opacity:1;visibility:visible;transition:opacity .55s ease,visibility .55s ease}
+#eaglesLoader{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,#17365c 0,#081b35 48%,#040d1b 100%);color:#fff;opacity:1;visibility:visible;transition:opacity .18s ease,visibility .18s ease}
 #eaglesLoader.is-done{opacity:0;visibility:hidden;pointer-events:none}
 .eagles-loader-inner{display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center;padding:24px}
 .eagles-loader-mark{position:relative;width:194px;height:194px;display:grid;place-items:center}
@@ -449,7 +449,7 @@ async function applyPublishedSiteSettings(row){
  });
 }
 function loadPublishedDesign(data){if(!data)return;const rows=Object.fromEntries(data.map(x=>[x.slug,x]));applyPublishedSiteSettings(rows.site_settings);const h=rows.hero;if(h){let c={};try{c=JSON.parse(h.body)}catch(e){}document.getElementById("cms-home-title").textContent=h.title;if(c.body)document.getElementById("cms-home-body").textContent=c.body;const bg=document.getElementById("heroMedia");bg.className="hero-media";if(!homePhotoItems.length&&c.mediaType==="image"&&c.mediaUrl){const x=document.createElement("img");x.src=c.mediaUrl;x.alt="Kigali Eagles cover";bg.appendChild(x)}if(!homePhotoItems.length&&c.mediaType==="video"&&c.mediaUrl){const x=document.createElement("video");x.src=c.mediaUrl;x.autoplay=true;x.muted=true;x.loop=true;x.playsInline=true;bg.appendChild(x)}const p=document.getElementById("heroPrimary"),q=document.getElementById("heroSecondary");p.textContent=c.ctaLabel||"Become a Member";p.href=c.ctaUrl||"#register";q.textContent=c.secondLabel||"Discover Our Club";q.href=c.secondUrl||"#about"}const add=(parent,x,cls)=>{if(!x.label||!x.url)return;const el=document.createElement("a");el.textContent=x.label;el.href=x.url;el.className=cls||"";if(x.url.startsWith("https://")){el.target="_blank";el.rel="noopener noreferrer"}parent.appendChild(el)};const nav=document.getElementById("navlinks");if(nav&&rows.menus&&!nav.dataset.customized){try{JSON.parse(rows.menus.body).forEach(x=>add(nav,x))}catch(e){}}const actions=document.querySelector("#home .hero-content .actions");if(actions&&rows.links){try{JSON.parse(rows.links.body).forEach(x=>add(actions,x,"btn outline"))}catch(e){}}}
-const finishEaglesLoader=()=>{const loader=document.getElementById('eaglesLoader');if(loader&&!loader.classList.contains('is-done')){loader.classList.add('is-done');setTimeout(()=>loader.remove(),650)}};
+const finishEaglesLoader=()=>{const loader=document.getElementById('eaglesLoader');if(loader&&!loader.classList.contains('is-done')){loader.classList.add('is-done');setTimeout(()=>loader.remove(),220)}};
 const revealHomeContent=()=>{const hero=document.getElementById('heroContent');if(hero)hero.style.visibility='visible'};
 setTimeout(finishEaglesLoader,12000);
 if(supabaseClient){
