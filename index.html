@@ -76,7 +76,7 @@ html[data-theme="dark"] .about-photo-viewer{box-shadow:0 10px 28px #0008}
 
 
 /* Kigali Eagles branded loading screen */
-#eaglesLoader{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,#17365c 0,#081b35 48%,#040d1b 100%);color:#fff;opacity:1;visibility:visible;transition:opacity .55s ease,visibility .55s ease}
+#eaglesLoader{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,#17365c 0,#081b35 48%,#040d1b 100%);color:#fff;opacity:0;visibility:hidden;transition:opacity .2s ease,visibility .2s ease}#eaglesLoader.is-ready{opacity:1;visibility:visible}
 #eaglesLoader.is-done{opacity:0;visibility:hidden;pointer-events:none}
 .eagles-loader-inner{display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center;padding:24px}
 .eagles-loader-mark{position:relative;width:194px;height:194px;display:grid;place-items:center}
@@ -99,14 +99,14 @@ html[data-theme="dark"] .about-photo-viewer{box-shadow:0 10px 28px #0008}
 </style>
 
 
-<link rel="preload" as="image" href="/kigali-eagles-logo.jpg" fetchpriority="high">
+
 </head>
 <body>
 
 
 <div id="eaglesLoader" role="status" aria-live="polite" aria-label="Loading Kigali Eagles Pickleball Club">
  <div class="eagles-loader-inner">
-  <div class="eagles-loader-mark"><div class="eagles-loader-ring"></div><div class="eagles-loader-orbit"><span class="eagles-loader-ball"></span></div><img id="loadingLogo" class="eagles-loader-logo" src="/kigali-eagles-logo.jpg" fetchpriority="high" decoding="async" alt="Kigali Eagles logo"></div>
+  <div class="eagles-loader-mark"><div class="eagles-loader-ring"></div><div class="eagles-loader-orbit"><span class="eagles-loader-ball"></span></div><img id="loadingLogo" class="eagles-loader-logo hidden" fetchpriority="high" decoding="async" alt="Kigali Eagles logo"></div>
  </div>
 </div>
 
@@ -386,8 +386,13 @@ async function applyPublishedSiteSettings(row){
   if(v.headerLogoUrl&&/^https:\/\//i.test(v.headerLogoUrl)){logo.src=v.headerLogoUrl;logo.classList.remove('hidden')}
   else{logo.removeAttribute('src');logo.classList.add('hidden')}
  }
- // Keep the loader on its preloaded club logo. Do not swap its image
- // after the screen appears, which caused a visible mid-loading change.
+ const loadingLogo=document.getElementById('loadingLogo');
+ const loader=document.getElementById('eaglesLoader');
+ if(loadingLogo&&loader&&v.headerLogoUrl&&/^https:\/\//i.test(v.headerLogoUrl)){
+  loadingLogo.onload=()=>{loadingLogo.classList.remove('hidden');loader.classList.add('is-ready')};
+  loadingLogo.onerror=()=>{loader.classList.remove('is-ready');revealHomeContent();finishEaglesLoader()};
+  loadingLogo.src=v.headerLogoUrl;
+ }
  const footerLogo=document.getElementById('footerLogoImage');
  if(footerLogo){
   if(v.headerLogoUrl&&/^https:\/\//i.test(v.headerLogoUrl)){footerLogo.src=v.headerLogoUrl;footerLogo.classList.remove('hidden')}
