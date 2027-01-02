@@ -614,8 +614,15 @@ if(supabaseClient){
  const main=document.querySelector('main');
  if(!main)return;
  const panels=[...main.querySelectorAll(':scope > section, :scope > .stats')];
+ let sectionLoaderTimer=null;
  function show(id,updateHash){
   const key=groups[id]?id:'home';
+  const sectionLoader=document.getElementById('eaglesActivityLoader');
+  if(updateHash&&sectionLoader){
+   clearTimeout(sectionLoaderTimer);
+   sectionLoader.classList.add('is-visible');
+   sectionLoaderTimer=setTimeout(()=>sectionLoader.classList.remove('is-visible'),520);
+  }
   panels.forEach(panel=>{panel.hidden=!groups[key].includes(panel.id);});
   const anchorId=groups[key][0];
   if(updateHash&&location.hash!=='#'+anchorId)history.pushState(null,'','#'+anchorId);
