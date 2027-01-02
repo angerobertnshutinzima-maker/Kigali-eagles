@@ -99,7 +99,7 @@ html[data-theme="dark"] .about-photo-viewer{box-shadow:0 10px 28px #0008}
 
 <div id="eaglesLoader" role="status" aria-live="polite" aria-label="Loading Kigali Eagles Pickleball Club">
  <div class="eagles-loader-inner">
-  <div class="eagles-loader-mark"><div class="eagles-loader-ring"></div><div class="eagles-loader-orbit"><span class="eagles-loader-ball"></span></div><span class="eagles-loader-fallback" id="loadingLogoFallback">🦅</span><img id="loadingLogo" class="eagles-loader-logo hidden" alt="Kigali Eagles logo"></div>
+  <div class="eagles-loader-mark"><div class="eagles-loader-ring"></div><div class="eagles-loader-orbit"><span class="eagles-loader-ball"></span></div><img id="loadingLogo" class="eagles-loader-logo hidden" alt="Kigali Eagles logo"></div>
   <div class="eagles-loader-title">KIGALI EAGLES</div><div class="eagles-loader-subtitle">PICKLEBALL CLUB</div><div class="eagles-loader-subtitle eagles-loader-dots">Getting the court ready</div>
  </div>
 </div>
@@ -380,10 +380,10 @@ async function applyPublishedSiteSettings(row){
   if(v.headerLogoUrl&&/^https:\/\//i.test(v.headerLogoUrl)){logo.src=v.headerLogoUrl;logo.classList.remove('hidden')}
   else{logo.removeAttribute('src');logo.classList.add('hidden')}
  }
- const loadingLogo=document.getElementById('loadingLogo'),loadingFallback=document.getElementById('loadingLogoFallback');
+ const loadingLogo=document.getElementById('loadingLogo');
  if(loadingLogo&&v.headerLogoUrl&&/^https:\/\//i.test(v.headerLogoUrl)){
-  loadingLogo.onload=()=>{loadingLogo.classList.remove('hidden');if(loadingFallback)loadingFallback.classList.add('hidden')};
-  loadingLogo.onerror=()=>{loadingLogo.classList.add('hidden');if(loadingFallback)loadingFallback.classList.remove('hidden')};
+  loadingLogo.onload=()=>loadingLogo.classList.remove('hidden');
+  loadingLogo.onerror=()=>loadingLogo.classList.add('hidden');
   loadingLogo.src=v.headerLogoUrl;
  }
  const footerLogo=document.getElementById('footerLogoImage');
