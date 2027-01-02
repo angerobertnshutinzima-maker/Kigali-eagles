@@ -530,6 +530,29 @@ if(supabaseClient){
  const select=document.getElementById('siteThemeSelect');
  const valid=['default','light','dark','custom'];
  const picker=document.createElement('input');picker.type='file';picker.accept='image/*';picker.hidden=true;picker.setAttribute('aria-label','Choose custom theme photo from device');document.body.appendChild(picker);
+ function openInternetPhotoPicker(){
+  const overlay=document.createElement('div');
+  overlay.style.cssText='position:fixed;inset:0;z-index:100000;background:#061326dd;display:grid;place-items:center;padding:18px';
+  const panel=document.createElement('div');
+  panel.style.cssText='width:min(100%,390px);background:#fff;color:#172337;border-radius:14px;padding:20px;box-shadow:0 18px 55px #0008';
+  const title=document.createElement('h3');title.textContent='Get a photo from the internet';title.style.cssText='margin:0 0 8px;font-size:18px';
+  const help=document.createElement('p');help.textContent='Search for a picture, open the image itself, copy its image address, then paste that link below.';help.style.cssText='font-size:13px;color:#536174;margin:0 0 12px';
+  const search=document.createElement('button');search.type='button';search.textContent='Search Google Images';search.style.cssText='width:100%;border:0;border-radius:8px;padding:12px;background:#e9eef5;color:#172337;font-weight:700;margin-bottom:12px';
+  search.addEventListener('click',()=>window.open('https://www.google.com/search?tbm=isch&q=beautiful+pickleball+court+wallpaper','_blank','noopener'));
+  const input=document.createElement('input');input.type='url';input.placeholder='Paste direct image link (https://...)';input.autocomplete='url';input.style.cssText='width:100%;padding:12px;border:1px solid #cbd4df;border-radius:8px;margin-bottom:10px;color:#172337';
+  const status=document.createElement('p');status.setAttribute('role','status');status.style.cssText='font-size:12px;color:#536174;min-height:18px;margin:0 0 10px';
+  const apply=document.createElement('button');apply.type='button';apply.textContent='Use this photo';apply.style.cssText='width:100%;border:0;border-radius:8px;padding:13px;background:#d7ad54;color:#172337;font-weight:800';
+  apply.addEventListener('click',()=>{
+   let url;try{url=new URL(input.value.trim())}catch(e){status.textContent='Please paste a valid image link.';return}
+   if(url.protocol!=='https:'){status.textContent='Use a secure https image link.';return}
+   status.textContent='Checking image…';apply.disabled=true;
+   const test=new Image();test.onload=()=>{try{localStorage.setItem(imageKey,url.href);overlay.remove();applyTheme('custom')}catch(e){status.textContent='Could not save this image link on your device.';apply.disabled=false}};
+   test.onerror=()=>{status.textContent='That link is not a direct, accessible image. Open the image itself and copy its image address.';apply.disabled=false};
+   test.src=url.href;
+  });
+  const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Cancel';cancel.style.cssText='width:100%;border:0;border-radius:8px;padding:11px;background:#f0f2f5;color:#172337;font-weight:700;margin-top:8px';cancel.addEventListener('click',()=>overlay.remove());
+  panel.append(title,help,search,input,apply,status,cancel);overlay.append(panel);overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove()});document.body.append(overlay);
+ }
  function chooseCustomPhoto(){
   if(select)select.value='default';
   const overlay=document.createElement('div');
@@ -540,7 +563,7 @@ if(supabaseClient){
   const note=document.createElement('p');note.textContent='Where would you like to get your background photo?';note.style.cssText='margin:0 0 18px;font-size:14px;color:#536174';
   const buttons=document.createElement('div');buttons.style.cssText='display:grid;gap:10px';
   const makeButton=(label,action,primary)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='border:0;border-radius:8px;padding:13px 16px;font-weight:700;font-size:15px;cursor:pointer;background:'+(primary?'#d7ad54':'#e9eef5')+';color:#172337';b.addEventListener('click',()=>{overlay.remove();action()});return b};
-  buttons.append(makeButton('Browse the internet',()=>{window.open('https://www.google.com/search?tbm=isch&q=beautiful+nature+background+wallpaper','_blank','noopener')},true));
+  buttons.append(makeButton('Browse the internet',()=>openInternetPhotoPicker(),true));
   buttons.append(makeButton('Choose from device files',()=>picker.click(),false));
   buttons.append(makeButton('Cancel',()=>{},false));
   panel.append(heading,note,buttons);overlay.append(panel);overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove()});document.body.append(overlay);
