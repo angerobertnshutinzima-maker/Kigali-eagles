@@ -444,6 +444,9 @@ const finishEaglesLoader=()=>{const loader=document.getElementById('eaglesLoader
 const revealHomeContent=()=>{const hero=document.getElementById('heroContent');if(hero)hero.style.visibility='visible'};
 setTimeout(finishEaglesLoader,12000);
 if(supabaseClient){
+ // Load the published logo settings independently so the loader can show the logo
+ // without waiting for the full page content request.
+ supabaseClient.from('site_content').select('body').eq('slug','site_settings').eq('is_published',true).maybeSingle().then(({data,error})=>{if(!error&&data)applyPublishedSiteSettings(data)});
  supabaseClient.from('site_content').select('slug,title,body,attachments').eq('is_published',true).then(({data,error})=>{
   if(!error&&data)loadPublishedDesign(data);
   revealHomeContent();
