@@ -388,9 +388,11 @@ async function applyPublishedSiteSettings(row){
  }
  const loadingLogo=document.getElementById('loadingLogo');
  if(loadingLogo&&v.headerLogoUrl&&/^https:\/\//i.test(v.headerLogoUrl)){
-  loadingLogo.onload=()=>loadingLogo.classList.remove('hidden');
   loadingLogo.onerror=()=>loadingLogo.classList.add('hidden');
+  loadingLogo.fetchPriority='high';
+  loadingLogo.decoding='async';
   loadingLogo.src=v.headerLogoUrl;
+  loadingLogo.classList.remove('hidden');
  }
  const footerLogo=document.getElementById('footerLogoImage');
  if(footerLogo){
