@@ -580,8 +580,8 @@ if(supabaseClient){
   const note=document.createElement('p');note.textContent='Where would you like to get your background photo?';note.style.cssText='margin:0 0 18px;font-size:14px;color:#536174';
   const buttons=document.createElement('div');buttons.style.cssText='display:grid;gap:10px';
   const makeButton=(label,action,primary)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='border:0;border-radius:8px;padding:13px 16px;font-weight:700;font-size:15px;cursor:pointer;background:'+(primary?'#d7ad54':'#e9eef5')+';color:#172337';b.addEventListener('click',()=>{overlay.remove();action()});return b};
-  buttons.append(makeButton('Browse the internet',()=>openInternetPhotoPicker(),true));
-  buttons.append(makeButton('Choose from device files',()=>picker.click(),false));
+  buttons.append(makeButton('Browse',()=>openInternetPhotoPicker(),true));
+  buttons.append(makeButton('Device',()=>picker.click(),false));
   buttons.append(makeButton('Cancel',()=>{},false));
   panel.append(heading,note,buttons);overlay.append(panel);overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove()});document.body.append(overlay);
  }
@@ -624,7 +624,7 @@ if(supabaseClient){
   try{const photo=localStorage.getItem(imageKey);if(photo)document.documentElement.style.setProperty('--custom-theme-image','url("'+photo+'")');else saved='default'}catch(e){saved='default'}
  }
  applyTheme(saved);
- if(select)select.addEventListener('change',()=>applyTheme(select.value));
+ if(select)select.addEventListener('change',()=>{if(select.value==='custom')chooseCustomPhoto();else applyTheme(select.value)});
  if(window.matchMedia){const mq=matchMedia('(prefers-color-scheme: dark)');mq.addEventListener?.('change',()=>{let current='default';try{current=localStorage.getItem(key)||'default'}catch(e){}if(current==='default')applyTheme('default')})}
 })();
 </script>
