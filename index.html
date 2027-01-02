@@ -103,9 +103,6 @@ html[data-theme="dark"] .about-photo-viewer{box-shadow:0 10px 28px #0008}
 </head>
 <body>
 
-<div id="eaglesActivityLoader" class="eagles-activity-loader" role="status" aria-label="Loading">
- <div class="eagles-activity-mark"><div class="eagles-activity-orbit"><span class="eagles-activity-ball"></span></div><img class="eagles-activity-logo" src="/kigali-eagles-logo.jpg" alt=""></div>
-</div>
 
 <div id="eaglesLoader" role="status" aria-live="polite" aria-label="Loading Kigali Eagles Pickleball Club">
  <div class="eagles-loader-inner">
@@ -177,28 +174,6 @@ html[data-theme="dark"] .about-photo-viewer{box-shadow:0 10px 28px #0008}
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="supabase-config.js"></script>
 <script>
-// Show the small branded loader while site requests are in progress.
-const eaglesOriginalFetch=window.fetch.bind(window);
-let eaglesPendingRequests=0,eaglesShowTimer=null,eaglesHideTimer=null;
-const eaglesActivity=document.getElementById('eaglesActivityLoader');
-const eaglesShowActivity=()=>{
- if(eaglesActivity)eaglesActivity.classList.add('is-visible');
-};
-const eaglesHideActivity=()=>{
- if(eaglesActivity)eaglesActivity.classList.remove('is-visible');
-};
-window.fetch=(...args)=>{
- eaglesPendingRequests++;
- clearTimeout(eaglesHideTimer);
- if(!eaglesShowTimer)eaglesShowTimer=setTimeout(()=>{if(eaglesPendingRequests>0)eaglesShowActivity();eaglesShowTimer=null},180);
- return eaglesOriginalFetch(...args).finally(()=>{
-  eaglesPendingRequests=Math.max(0,eaglesPendingRequests-1);
-  if(eaglesPendingRequests===0){
-   clearTimeout(eaglesShowTimer);eaglesShowTimer=null;
-   eaglesHideTimer=setTimeout(eaglesHideActivity,350);
-  }
- });
-};
 document.addEventListener("DOMContentLoaded",()=>{
 
 document.getElementById('year').textContent=new Date().getFullYear();
