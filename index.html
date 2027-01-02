@@ -489,7 +489,7 @@ if(supabaseClient){
       const docs=item.attachments.filter(file=>file&&file.url&&!mediaFiles.includes(file));
       host.replaceChildren();
       const viewer=document.createElement('div');viewer.className='about-photo-viewer';viewer.style.cssText='position:relative;width:100%;min-width:0;overflow:hidden;border-radius:12px;background:#061326;box-shadow:0 10px 28px #071a3520';
-      const stage=document.createElement('div');stage.style.cssText='width:100%;height:500px;display:grid;place-items:center';
+      const stage=document.createElement('div');stage.style.cssText='width:100%;height:420px;display:grid;place-items:center;background:#061326'
       const controls=document.createElement('div');controls.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:#081b35;color:white';
       const caption=document.createElement('span');caption.style.cssText='font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1';
       const buttons=document.createElement('div');buttons.style.cssText='display:flex;gap:8px;flex-shrink:0';
@@ -500,7 +500,7 @@ if(supabaseClient){
       const renderSlide=()=>{stage.replaceChildren();if(!mediaFiles.length){stage.textContent='No photos or videos have been added yet.';stage.style.color='white';caption.textContent='About Us';prev.disabled=true;next.disabled=true;return}
        const file=mediaFiles[slideIndex];caption.textContent=(file.name||'Kigali Eagles photo')+'  •  '+(slideIndex+1)+' / '+mediaFiles.length;
        if((file.type||'').startsWith('video/')){const v=document.createElement('video');v.src=file.url;v.controls=true;v.playsInline=true;v.preload='none';v.style.cssText='width:100%;height:100%;object-fit:contain';stage.append(v)}
-       else{const a=document.createElement('a');a.href=file.url;a.target='_blank';a.rel='noopener noreferrer';a.title='Open photo full size';a.style.cssText='display:block;width:100%;height:100%';const img=document.createElement('img');img.src=file.url;img.alt=file.name||'Kigali Eagles photo';img.loading='lazy';img.decoding='async';img.style.cssText='display:block;width:100%;height:100%;object-fit:cover';a.append(img);stage.append(a)}
+       else{const a=document.createElement('a');a.href=file.url;a.target='_blank';a.rel='noopener noreferrer';a.title='Open photo full size';a.style.cssText='display:block;width:100%;height:100%';const img=document.createElement('img');img.src=file.url;img.alt=file.name||'Kigali Eagles photo';img.loading='lazy';img.decoding='async';img.style.cssText='display:block;width:100%;height:100%;object-fit:contain';a.append(img);stage.append(a)}
        prev.disabled=mediaFiles.length<2;next.disabled=mediaFiles.length<2;prev.style.opacity=next.style.opacity=mediaFiles.length<2?'.35':'1';
       };
       const go=(step)=>{if(mediaFiles.length<2)return;slideIndex=(slideIndex+step+mediaFiles.length)%mediaFiles.length;renderSlide();restartSlideTimer()};
@@ -513,7 +513,7 @@ if(supabaseClient){
       photo.parentElement.insertBefore(media,photo);media.append(host);photo.remove();
       aboutGrid.style.cssText='display:flex;flex-direction:column;gap:22px;align-items:stretch';
       const copy=aboutGrid.querySelector('.copy');if(copy){copy.style.minWidth='0';copy.style.width='100%'}
-      const style=document.createElement('style');style.textContent='#about .about-photo-viewer>div:first-child{height:500px!important}@media(max-width:800px){#about .about-photo-viewer>div:first-child{height:380px!important}}';document.head.append(style);
+      const style=document.createElement('style');style.textContent='#about .about-photo-viewer>div:first-child{height:420px!important}@media(max-width:800px){#about .about-photo-viewer>div:first-child{height:320px!important}}';document.head.append(style);
      }else anchor.insertAdjacentElement('afterend',host);
     }else anchor.insertAdjacentElement('afterend',host);
    }
