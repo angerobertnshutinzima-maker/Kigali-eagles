@@ -532,26 +532,43 @@ if(supabaseClient){
  const picker=document.createElement('input');picker.type='file';picker.accept='image/*';picker.hidden=true;picker.setAttribute('aria-label','Choose custom theme photo from device');document.body.appendChild(picker);
  function openInternetPhotoPicker(){
   const overlay=document.createElement('div');
-  overlay.style.cssText='position:fixed;inset:0;z-index:100000;background:#061326dd;display:grid;place-items:center;padding:18px';
+  overlay.style.cssText='position:fixed;inset:0;z-index:100000;background:#061326eF;display:grid;place-items:center;padding:12px';
   const panel=document.createElement('div');
-  panel.style.cssText='width:min(100%,390px);background:#fff;color:#172337;border-radius:14px;padding:20px;box-shadow:0 18px 55px #0008';
-  const title=document.createElement('h3');title.textContent='Get a photo from the internet';title.style.cssText='margin:0 0 8px;font-size:18px';
-  const help=document.createElement('p');help.textContent='Search for a picture, open the image itself, copy its image address, then paste that link below.';help.style.cssText='font-size:13px;color:#536174;margin:0 0 12px';
-  const search=document.createElement('button');search.type='button';search.textContent='Search Google Images';search.style.cssText='width:100%;border:0;border-radius:8px;padding:12px;background:#e9eef5;color:#172337;font-weight:700;margin-bottom:12px';
-  search.addEventListener('click',()=>window.open('https://www.google.com/search?tbm=isch&q=beautiful+pickleball+court+wallpaper','_blank','noopener'));
-  const input=document.createElement('input');input.type='url';input.placeholder='Paste direct image link (https://...)';input.autocomplete='url';input.style.cssText='width:100%;padding:12px;border:1px solid #cbd4df;border-radius:8px;margin-bottom:10px;color:#172337';
+  panel.style.cssText='width:min(100%,520px);max-height:90vh;overflow:auto;background:#fff;color:#172337;border-radius:14px;padding:18px;box-shadow:0 18px 55px #0008';
+  const title=document.createElement('h3');title.textContent='Browse photos';title.style.cssText='margin:0 0 6px;font-size:19px';
+  const help=document.createElement('p');help.textContent='Search for a photo, then tap the one you want. It will be applied to Custom Theme immediately.';help.style.cssText='font-size:13px;color:#536174;margin:0 0 12px';
+  const searchRow=document.createElement('div');searchRow.style.cssText='display:flex;gap:8px;margin-bottom:12px';
+  const input=document.createElement('input');input.type='search';input.placeholder='Search photos (e.g. pickleball court)';input.value='pickleball court';input.style.cssText='min-width:0;flex:1;padding:11px;border:1px solid #cbd4df;border-radius:8px;color:#172337';
+  const search=document.createElement('button');search.type='button';search.textContent='Search';search.style.cssText='border:0;border-radius:8px;padding:10px 14px;background:#d7ad54;color:#172337;font-weight:800';
   const status=document.createElement('p');status.setAttribute('role','status');status.style.cssText='font-size:12px;color:#536174;min-height:18px;margin:0 0 10px';
-  const apply=document.createElement('button');apply.type='button';apply.textContent='Use this photo';apply.style.cssText='width:100%;border:0;border-radius:8px;padding:13px;background:#d7ad54;color:#172337;font-weight:800';
-  apply.addEventListener('click',()=>{
-   let url;try{url=new URL(input.value.trim())}catch(e){status.textContent='Please paste a valid image link.';return}
-   if(url.protocol!=='https:'){status.textContent='Use a secure https image link.';return}
-   status.textContent='Checking image…';apply.disabled=true;
-   const test=new Image();test.onload=()=>{try{localStorage.setItem(imageKey,url.href);overlay.remove();applyTheme('custom')}catch(e){status.textContent='Could not save this image link on your device.';apply.disabled=false}};
-   test.onerror=()=>{status.textContent='That link is not a direct, accessible image. Open the image itself and copy its image address.';apply.disabled=false};
-   test.src=url.href;
-  });
-  const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Cancel';cancel.style.cssText='width:100%;border:0;border-radius:8px;padding:11px;background:#f0f2f5;color:#172337;font-weight:700;margin-top:8px';cancel.addEventListener('click',()=>overlay.remove());
-  panel.append(title,help,search,input,apply,status,cancel);overlay.append(panel);overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove()});document.body.append(overlay);
+  const results=document.createElement('div');results.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px';
+  const close=document.createElement('button');close.type='button';close.textContent='Cancel';close.style.cssText='width:100%;border:0;border-radius:8px;padding:11px;background:#edf1f5;color:#172337;font-weight:700;margin-top:14px';close.addEventListener('click',()=>overlay.remove());
+  async function runSearch(){
+   const term=input.value.trim();if(!term){status.textContent='Type what photo you want to find.';return}
+   status.textContent='Searching photos…';results.replaceChildren();search.disabled=true;
+   try{
+    const api='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent('filetype:bitmap '+term)+'&gsrnamespace=6&gsrlimit=16&prop=imageinfo&iiprop=url&iiurlwidth=420&format=json&origin=*';
+    const response=await fetch(api);if(!response.ok)throw new Error('Search unavailable');
+    const data=await response.json();const pages=Object.values(data.query?.pages||{}).filter(page=>page.imageinfo?.[0]?.url);
+    if(!pages.length){status.textContent='No photos found. Try another search word.';return}
+    status.textContent='Tap a photo to use it as your theme background.';
+    pages.forEach(page=>{
+     const info=page.imageinfo[0],url=info.thumburl||info.url;
+     const button=document.createElement('button');button.type='button';button.style.cssText='padding:0;border:2px solid #e1e6ed;border-radius:9px;overflow:hidden;background:#f3f5f8;cursor:pointer;min-width:0';
+     const img=document.createElement('img');img.src=url;img.alt=page.title.replace(/^File:/,'');img.loading='lazy';img.style.cssText='display:block;width:100%;height:112px;object-fit:cover';
+     const caption=document.createElement('span');caption.textContent=page.title.replace(/^File:/,'').slice(0,48);caption.style.cssText='display:block;padding:6px;font-size:10px;line-height:1.3;text-align:left;color:#34445a;overflow-wrap:anywhere';
+     button.append(img,caption);button.addEventListener('click',()=>{
+      const fullUrl=info.url;status.textContent='Applying selected photo…';
+      const test=new Image();test.onload=()=>{try{localStorage.setItem(imageKey,fullUrl);overlay.remove();applyTheme('custom')}catch(e){status.textContent='Could not save this photo. Try a smaller image.'}};
+      test.onerror=()=>{status.textContent='This photo could not be loaded. Please choose another.'};
+      test.src=fullUrl;
+     });results.append(button);
+    });
+   }catch(error){status.textContent='Photo search is unavailable right now. Please try again.'}
+   finally{search.disabled=false}
+  }
+  search.addEventListener('click',runSearch);input.addEventListener('keydown',event=>{if(event.key==='Enter')runSearch()});
+  searchRow.append(input,search);panel.append(title,help,searchRow,status,results,close);overlay.append(panel);overlay.addEventListener('click',event=>{if(event.target===overlay)overlay.remove()});document.body.append(overlay);runSearch();
  }
  function chooseCustomPhoto(){
   if(select)select.value='default';
